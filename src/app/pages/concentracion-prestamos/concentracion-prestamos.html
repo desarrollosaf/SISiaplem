@@ -1,0 +1,110 @@
+<div class="pg-cab">
+  <div class="pg-cab-icono"><i class="bi bi-hand-index-thumb"></i></div>
+  <div class="pg-cab-texto">
+    <div class="pg-cab-miga">Archivo de Concentración</div>
+    <h1>Préstamos de expedientes</h1>
+    <p>Control de las consultas autorizadas: quién tiene acceso, a qué expedientes y hasta cuándo.</p>
+  </div>
+  <div class="pg-cab-acc">
+    <a class="pg-btn-claro" routerLink="/concentracion/consultas">
+      <i class="bi bi-inbox"></i>Solicitudes por revisar
+      @if (pendientes()) { <span class="pr-globo">{{ pendientes() }}</span> }
+    </a>
+  </div>
+</div>
+
+@if (error()) { <div class="pg-nota pg-error"><i class="bi bi-exclamation-triangle-fill"></i><span>{{ error() }}</span></div> }
+
+<div class="pg-tiles">
+  <button class="pg-tile" [class.activo]="filtro() === 'vigentes'" (click)="filtro.set('vigentes')">
+    <div class="pg-tile-icono verde"><i class="bi bi-unlock"></i></div>
+    <div><div class="pg-tile-valor">{{ cuenta().vigentes }}</div><div class="pg-tile-etq">Préstamos vigentes</div></div>
+  </button>
+  <button class="pg-tile" [class.activo]="filtro() === 'porVencer'" (click)="filtro.set('porVencer')">
+    <div class="pg-tile-icono ambar"><i class="bi bi-hourglass-split"></i></div>
+    <div><div class="pg-tile-valor">{{ cuenta().porVencer }}</div><div class="pg-tile-etq">Vencen en 7 días o menos</div></div>
+  </button>
+  <button class="pg-tile" [class.activo]="filtro() === 'vencidos'" (click)="filtro.set('vencidos')">
+    <div class="pg-tile-icono rojo"><i class="bi bi-lock"></i></div>
+    <div><div class="pg-tile-valor">{{ cuenta().vencidos }}</div><div class="pg-tile-etq">Vencidos (acceso cerrado)</div></div>
+  </button>
+  <button class="pg-tile" [class.activo]="filtro() === 'todos'" (click)="filtro.set('todos')">
+    <div class="pg-tile-icono gris"><i class="bi bi-list-ul"></i></div>
+    <div><div class="pg-tile-valor">{{ cuenta().todos }}</div><div class="pg-tile-etq">Historial completo</div></div>
+  </button>
+</div>
+
+<div class="pg-card">
+  <div class="pg-card-cab">
+    <h2><i class="bi bi-journal-check"></i>
+      @switch (filtro()) {
+        @case ('vigentes') { Préstamos vigentes }
+        @case ('porVencer') { Próximos a vencer }
+        @case ('vencidos') { Préstamos vencidos }
+        @default { Todos los préstamos }
+      }
+    </h2>
+    <div class="pg-buscar">
+      <i class="bi bi-search"></i>
+      <input type="search" placeholder="Buscar solicitante o folio…" aria-label="Buscar préstamo"
+             [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)">
+    </div>
+  </div>
+
+  @if (cargando()) {
+    @for (i of [1,2,3,4]; track i) { <div class="pg-skel"></div> }
+  } @else if (!lista().length) {
+    <div class="pg-vacio">
+      <i class="bi bi-hand-index-thumb"></i>
+      @if (!prestamos().length) {
+        <b>Aún no hay préstamos</b>
+        <p>Un préstamo se genera cuando autorizas una solicitud de consulta y le fijas una fecha límite.</p>
+      } @else {
+        <b>Nada en esta vista</b>
+        <p>No hay préstamos que coincidan con el filtro actual.</p>
+      }
+    </div>
+  } @else {
+    <div class="pr-lista">
+      @for (p of lista(); track p.id) {
+        <div class="pr-item" [class.abierto]="abierto() === p.id">
+          <button type="button" class="pr-fila" (click)="alternar(p.id)" [attr.aria-expanded]="abierto() === p.id">
+            <span class="pr-folio">#{{ p.id }}</span>
+            <span class="pr-quien">
+              <b>{{ p.nombre_solicita }}</b>
+              <small>{{ p.rfc_solicita }} · autorizó {{ p.nombre_revisa || '—' }} el {{ p.fecha_revision | date:'dd/MM/yyyy' }}</small>
+            </span>
+            <span class="pr-limite">
+              <small>Fecha límite</small>
+              {{ p.fecha_limite ? (p.fecha_limite | date:'dd/MM/yyyy') : '—' }}
+            </span>
+            <span class="pg-chip" [class.ok]="p.situacion === 'vigente'" [class.aviso]="p.situacion === 'porVencer'" [class.mal]="p.situacion === 'vencido'">
+              {{ plazo(p) }}
+            </span>
+            <i class="bi" [class.bi-chevron-down]="abierto() !== p.id" [class.bi-chevron-up]="abierto() === p.id"></i>
+          </button>
+          @if (abierto() === p.id) {
+            <div class="pr-detalle">
+              @if (detalles()[p.id]; as d) {
+                <div class="pr-detalle-tit">{{ d.expedientes.length }} expediente{{ d.expedientes.length === 1 ? '' : 's' }} en préstamo</div>
+                @for (e of d.expedientes; track e.id) {
+                  <div class="pr-exp">
+                    <i class="bi bi-folder2"></i>
+                    <div>
+                      <b>{{ e.nombre_ex }}</b> <span class="text-muted">· {{ e.anio }}</span>
+                      <small>{{ e.clasificacion }}</small>
+                    </div>
+                    <div class="pr-exp-acc">
+                      <button class="pg-btn sec chico" (click)="indice(e.id, 'fisico')"><i class="bi bi-file-earmark-pdf"></i>Índice físico</button>
+                      <button class="pg-btn sec chico" (click)="indice(e.id, 'electronico')"><i class="bi bi-file-earmark-pdf"></i>Índice electrónico</button>
+                    </div>
+                  </div>
+                } @empty { <div class="text-muted small">Esta solicitud no tiene expedientes ligados.</div> }
+              } @else { <div class="pg-skel" style="margin:0"></div> }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,231 @@
+<div class="pg-cab">
+  <div class="pg-cab-icono"><i class="bi" [class]="info().icono"></i></div>
+  <div class="pg-cab-texto">
+    <div class="pg-cab-miga">Archivo Histórico</div>
+    <h1>{{ info().titulo }}</h1>
+    <p>{{ info().sub }}</p>
+  </div>
+  @if (vista() === 'conservacion') {
+    <div class="pg-cab-acc">
+      <button class="pg-btn-claro" (click)="transferenciaSecundaria()"><i class="bi bi-file-earmark-pdf"></i>Inventario de transferencia secundaria</button>
+      <button class="pg-btn-borde" (click)="calendario()"><i class="bi bi-calendar3"></i>Calendario de caducidades</button>
+    </div>
+  }
+</div>
+
+<nav class="pg-tabs" aria-label="Secciones del Archivo Histórico">
+  @for (v of vistas; track v.clave) {
+    <a class="pg-tab" [class.activo]="vista() === v.clave" [routerLink]="['/historico', v.clave === 'fondos' ? 'fondos' : v.clave]">
+      <i class="bi" [class]="v.icono"></i>{{ v.titulo }}
+    </a>
+  }
+</nav>
+
+@if (error()) { <div class="pg-nota pg-error"><i class="bi bi-exclamation-triangle-fill"></i><span>{{ error() }}</span></div> }
+
+@if (cargando()) {
+  <div class="pg-card">@for (i of [1,2,3,4,5]; track i) { <div class="pg-skel"></div> }</div>
+} @else if (datos(); as d) {
+
+  <div class="pg-tiles">
+    <div class="pg-tile"><div class="pg-tile-icono"><i class="bi bi-collection"></i></div>
+      <div><div class="pg-tile-valor">{{ d.resumen.series + d.resumen.subseries }}</div><div class="pg-tile-etq">Series de conservación permanente</div></div></div>
+    <div class="pg-tile"><div class="pg-tile-icono azul"><i class="bi bi-folder2"></i></div>
+      <div><div class="pg-tile-valor">{{ d.resumen.expedientes }}</div><div class="pg-tile-etq">Expedientes con valor histórico</div></div></div>
+    <div class="pg-tile"><div class="pg-tile-icono ambar"><i class="bi bi-archive"></i></div>
+      <div><div class="pg-tile-valor">{{ d.resumen.enConcentracion }}</div><div class="pg-tile-etq">Ya en Concentración o en transferencia</div></div></div>
+    <div class="pg-tile"><div class="pg-tile-icono verde"><i class="bi bi-camera"></i></div>
+      <div><div class="pg-tile-valor">{{ avance() }}%</div><div class="pg-tile-etq">{{ d.resumen.digitalizados }} de {{ d.resumen.documentos }} documentos digitalizados</div></div></div>
+  </div>
+
+  @if (!d.resumen.expedientes && vista() !== 'fondos') {
+    <div class="pg-nota">
+      <i class="bi bi-info-circle-fill"></i>
+      <span>Todavía no hay expedientes abiertos en series con destino final «Conservación». Aparecerán aquí en cuanto se registren;
+        mientras tanto puedes revisar qué series alimentarán este archivo en <a routerLink="/historico/fondos">Fondo documental</a>.</span>
+    </div>
+  }
+
+  <!-- ══════ FONDO DOCUMENTAL ══════ -->
+  @if (vista() === 'fondos') {
+    <div class="pg-card">
+      <div class="pg-card-cab">
+        <h2><i class="bi bi-diagram-3"></i>Series que integran el fondo histórico</h2>
+        <div class="pg-buscar"><i class="bi bi-search"></i>
+          <input type="search" placeholder="Buscar serie, sección o unidad…" aria-label="Buscar serie" [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)"></div>
+      </div>
+      @for (f of fondos(); track f.subfondo) {
+        <div class="hi-subfondo"><i class="bi bi-bank"></i>{{ f.subfondo }}<span class="pg-chip guinda">{{ f.total }}</span></div>
+        @for (s of f.secciones; track s.seccion) {
+          <div class="hi-seccion">{{ s.seccion }}</div>
+          <div class="pg-tabla-caja">
+            <table class="pg-tabla hi-fija">
+              <colgroup><col style="width:15%"><col style="width:29%"><col style="width:26%"><col style="width:10%"><col style="width:11%"><col style="width:9%"></colgroup>
+              <thead><tr><th>Código</th><th>Serie</th><th>Unidad productora</th><th>Selección</th><th>Vigencia</th><th class="num">Exped.</th></tr></thead>
+              <tbody>
+                @for (x of s.series; track x.clave) {
+                  <tr>
+                    <td><span class="pg-cod">{{ x.codigo }}</span></td>
+                    <td>{{ x.nombre }}
+                      @if (x.tipo === 'subserie') { <span class="pg-chip">Subserie</span> }
+                      @if (!x.activa) { <span class="pg-chip mal">Inactiva</span> }
+                    </td>
+                    <td>{{ x.unidad || '—' }}</td>
+                    <td>@if (x.tecnica) { <span class="pg-chip info">{{ x.tecnica }}</span> } @else { — }</td>
+                    <td>{{ vigencia(x) }}</td>
+                    <td class="num">{{ x.expedientes }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      } @empty {
+        <div class="pg-vacio"><i class="bi bi-collection"></i><b>Sin series de conservación</b>
+          <p>Ninguna serie del catálogo de disposición tiene destino final «Conservación»{{ busqueda() ? ' que coincida con tu búsqueda' : '' }}.</p></div>
+      }
+    </div>
+  }
+
+  <!-- ══════ CONSULTA ══════ -->
+  @if (vista() === 'consulta') {
+    <div class="pg-card">
+      <div class="pg-card-cab">
+        <h2><i class="bi bi-search"></i>{{ expedientes().length }} expediente{{ expedientes().length === 1 ? '' : 's' }}</h2>
+        <select class="pg-select" aria-label="Serie" [ngModel]="serieSel()" (ngModelChange)="serieSel.set($event)">
+          <option value="">Todas las series</option>
+          @for (s of d.series; track s.clave) { <option [value]="s.clave">{{ s.codigo }} {{ s.nombre }}</option> }
+        </select>
+        <select class="pg-select" aria-label="Ubicación" [ngModel]="etapa()" (ngModelChange)="etapa.set($event)">
+          <option value="">Cualquier ubicación</option>
+          <option value="abierto">En trámite · abierto</option>
+          <option value="cerrado">En trámite · cerrado</option>
+          <option value="transferencia">En transferencia primaria</option>
+          <option value="concentracion">En Concentración</option>
+        </select>
+        <div class="pg-buscar"><i class="bi bi-search"></i>
+          <input type="search" placeholder="Nombre, código, unidad o año…" aria-label="Buscar expediente" [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)"></div>
+      </div>
+      @if (expedientes().length) {
+        <div class="pg-tabla-caja">
+          <table class="pg-tabla">
+            <thead><tr><th>Expediente</th><th>Serie</th><th>Unidad productora</th><th>Ubicación actual</th><th>Información</th><th>Índices</th></tr></thead>
+            <tbody>
+              @for (e of expedientes(); track e.id) {
+                <tr>
+                  <td><b>{{ e.nombre }}</b><span class="sub">Año {{ e.anio }}{{ e.fechaCierre ? ' · cerrado el ' + (e.fechaCierre | date:'dd/MM/yyyy') : '' }}</span></td>
+                  <td><span class="pg-cod">{{ e.codigo }}</span><span class="sub">{{ e.serie }}</span></td>
+                  <td>{{ e.unidad || '—' }}<span class="sub">{{ e.dependencia }}</span></td>
+                  <td><span class="pg-chip" [class]="etapas[e.etapa].chip"><i class="bi" [class]="etapas[e.etapa].icono"></i>{{ etapas[e.etapa].texto }}</span></td>
+                  <td>{{ e.clasificacion || 'Sin clasificar' }}</td>
+                  <td class="hi-acc">
+                    <button class="pg-btn sec chico" (click)="indice(e.id, 'fisico')">Físico</button>
+                    <button class="pg-btn sec chico" (click)="indice(e.id, 'electronico')">Electrónico</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="pg-vacio"><i class="bi bi-search"></i><b>Sin expedientes</b><p>No hay expedientes de conservación que coincidan con los filtros.</p></div>
+      }
+    </div>
+  }
+
+  <!-- ══════ DIGITALIZACIÓN ══════ -->
+  @if (vista() === 'digitalizacion') {
+    <div class="pg-card">
+      <div class="pg-card-cab">
+        <h2><i class="bi bi-camera"></i>Avance por expediente</h2>
+        <small>Un documento cuenta como digitalizado cuando tiene archivo adjunto.</small>
+      </div>
+      <div class="hi-global">
+        <div class="hi-global-num">{{ avance() }}%</div>
+        <div class="hi-global-barra">
+          <div class="pg-barra"><span class="verde" [style.width.%]="avance()"></span></div>
+          <small>{{ d.resumen.digitalizados }} de {{ d.resumen.documentos }} documentos con archivo digital · faltan {{ d.resumen.documentos - d.resumen.digitalizados }}</small>
+        </div>
+      </div>
+      @if (expedientes().length) {
+        <div class="pg-tabla-caja">
+          <table class="pg-tabla">
+            <thead><tr><th>Expediente</th><th>Serie</th><th class="num">Documentos</th><th class="num">Con archivo</th><th style="width:26%">Avance</th><th></th></tr></thead>
+            <tbody>
+              @for (e of expedientes(); track e.id) {
+                <tr>
+                  <td><b>{{ e.nombre }}</b><span class="sub">{{ e.unidad }}</span></td>
+                  <td><span class="pg-cod">{{ e.codigo }}</span></td>
+                  <td class="num">{{ e.documentos }}</td>
+                  <td class="num">{{ e.digitalizados }}</td>
+                  <td>
+                    @if (e.documentos) {
+                      <div class="hi-avance"><div class="pg-barra"><span class="verde" [style.width.%]="pct(e)"></span></div><span>{{ pct(e) }}%</span></div>
+                    } @else { <span class="pg-chip">Sin documentos</span> }
+                  </td>
+                  <td>
+                    @if (e.documentos && e.digitalizados < e.documentos) { <span class="pg-chip aviso">Faltan {{ e.documentos - e.digitalizados }}</span> }
+                    @else if (e.documentos) { <span class="pg-chip ok">Completo</span> }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="pg-vacio"><i class="bi bi-camera"></i><b>Nada por digitalizar todavía</b><p>Cuando existan expedientes en series de conservación verás aquí cuántos de sus documentos ya tienen archivo digital.</p></div>
+      }
+    </div>
+  }
+
+  <!-- ══════ CONSERVACIÓN ══════ -->
+  @if (vista() === 'conservacion') {
+    <div class="pg-card">
+      <div class="pg-card-cab">
+        <h2><i class="bi bi-calendar-check"></i>Calendario de ingreso al Archivo Histórico</h2>
+        <small>Fecha estimada = cierre + años en trámite + años en concentración.</small>
+      </div>
+      @if (porIngreso().length) {
+        <div class="pg-tabla-caja">
+          <table class="pg-tabla">
+            <thead><tr><th>Expediente</th><th>Serie</th><th>Selección</th><th>Ubicación actual</th><th>Cierre</th><th>Ingreso estimado</th></tr></thead>
+            <tbody>
+              @for (e of porIngreso(); track e.id) {
+                <tr>
+                  <td><b>{{ e.nombre }}</b><span class="sub">{{ e.unidad }}</span></td>
+                  <td><span class="pg-cod">{{ e.codigo }}</span></td>
+                  <td>{{ e.tecnica || '—' }}</td>
+                  <td><span class="pg-chip" [class]="etapas[e.etapa].chip">{{ etapas[e.etapa].texto }}</span></td>
+                  <td>{{ e.fechaCierre ? (e.fechaCierre | date:'dd/MM/yyyy') : 'Abierto' }}</td>
+                  <td>@if (e.ingresoEstimado) { <b>{{ e.ingresoEstimado | date:'dd/MM/yyyy' }}</b> } @else { <span class="text-muted">Al cerrar el expediente</span> }</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="pg-vacio"><i class="bi bi-calendar-check"></i><b>Sin expedientes en calendario</b><p>Aquí se ordenarán los expedientes de conservación según la fecha en que deben transferirse al Archivo Histórico.</p></div>
+      }
+    </div>
+
+    <div class="pg-card">
+      <div class="pg-card-cab"><h2><i class="bi bi-hourglass-split"></i>Plazos de guarda por serie</h2></div>
+      <div class="pg-tabla-caja">
+        <table class="pg-tabla">
+          <thead><tr><th>Código</th><th>Serie</th><th class="num">Años en trámite</th><th class="num">Años en concentración</th><th>Técnica de selección</th></tr></thead>
+          <tbody>
+            @for (s of d.series; track s.clave) {
+              <tr>
+                <td><span class="pg-cod">{{ s.codigo }}</span></td>
+                <td>{{ s.nombre }}</td>
+                <td class="num">{{ s.anioTramite ?? '—' }}</td>
+                <td class="num">{{ s.aniosConcentracion ?? '—' }}</td>
+                <td>{{ s.tecnica || '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+}

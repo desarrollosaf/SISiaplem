@@ -34,6 +34,7 @@ export const MENU: MenuSeccion[] = [
         icono: 'bi-folder2-open',
         hijos: [
           { etiqueta: 'Guía de Archivos', ruta: '/tramite/inventario' },
+          { etiqueta: 'Nuevo expediente', ruta: '/tramite/nuevo-expediente' },
           { etiqueta: 'Expedientes Abiertos', ruta: '/tramite/expedientes' },
           { etiqueta: 'Expedientes Cerrados', ruta: '/tramite/expedientes-cerrados' },
         ],
@@ -56,7 +57,7 @@ export const MENU: MenuSeccion[] = [
         ],
       },
       { etiqueta: 'Solicitud transferencia primaria', ruta: '/tramite/transferencias', icono: 'bi-truck' },
-      { etiqueta: 'Generar guía simple', ruta: '/tramite/prestamos', icono: 'bi-file-text' },
+      { etiqueta: 'Generar guía simple', ruta: '/instrumentos/consulta', icono: 'bi-file-text' },
     ],
   },
   {
@@ -96,7 +97,7 @@ export const MENU: MenuSeccion[] = [
     roles: ['RAH'],
     entradas: [
       { etiqueta: 'Fondo Documental', ruta: '/historico/fondos', icono: 'bi-collection' },
-      { etiqueta: 'Consulta Pública', ruta: '/historico/consulta', icono: 'bi-eye' },
+      { etiqueta: 'Consulta de expedientes', ruta: '/historico/consulta', icono: 'bi-search' },
       { etiqueta: 'Digitalización', ruta: '/historico/digitalizacion', icono: 'bi-camera' },
       { etiqueta: 'Conservación', ruta: '/historico/conservacion', icono: 'bi-shield-check' },
     ],
@@ -112,15 +113,17 @@ export const MENU: MenuSeccion[] = [
         hijos: [
           { etiqueta: 'CGCA', ruta: '/admin/instrumentos/cgca' },
           { etiqueta: 'CADIDO', ruta: '/control/cadido' },
-          { etiqueta: 'Fichas Técnicas de Valoración', ruta: '/admin/intrumentos/CGCA' },
+          { etiqueta: 'Fichas Técnicas de Valoración', ruta: '/admin/instrumentos/fichas' },
+          { etiqueta: 'Series documentales', ruta: '/admin/series' },
+          { etiqueta: 'Catálogos', ruta: '/admin/catalogos' },
         ],
       },
       {
         etiqueta: 'Instrumentos de consulta',
         icono: 'bi-binoculars',
         hijos: [
-          { etiqueta: 'Inventarios', ruta: '/admin/intrumentos/CGCA' },
-          { etiqueta: 'Guía simple de archivos', ruta: '/admin/intrumentos/CGCA' },
+          { etiqueta: 'Guía simple e inventarios', ruta: '/instrumentos/consulta' },
+          { etiqueta: 'Reportes y estadísticas', ruta: '/reportes' },
         ],
       },
       {
@@ -129,15 +132,6 @@ export const MENU: MenuSeccion[] = [
         hijos: [
           { etiqueta: 'Directorio S.I.A.', ruta: '/admin/responsables/directorio' },
           { etiqueta: 'Solicitudes adición / cancelación', ruta: '/admin/responsables/solicitudes' },
-        ],
-      },
-      {
-        etiqueta: 'Formatos',
-        icono: 'bi-file-earmark-text',
-        hijos: [
-          { etiqueta: 'Consultar formatos utilizados', ruta: '/admin/intrumentos/CGCA' },
-          { etiqueta: 'Editar formato', ruta: '/admin/intrumentos/CGCA' },
-          { etiqueta: 'Generar nuevo formato', ruta: '/admin/intrumentos/CGCA' },
         ],
       },
       { etiqueta: 'Avisos', ruta: '/admin/avisos', icono: 'bi-megaphone' },
@@ -150,6 +144,7 @@ export const MENU: MenuSeccion[] = [
     entradas: [
       // Asesoría técnica, baja documental, transferencia primaria y préstamo/consulta se piden aquí.
       { etiqueta: 'Solicitud asesoría técnica', ruta: '/tickets', icono: 'bi-headset' },
+      { etiqueta: 'Reportes y estadísticas', ruta: '/reportes', icono: 'bi-bar-chart-line' },
       { etiqueta: 'Manual de usuario', ruta: '/manual', icono: 'bi-book' },
     ],
   },

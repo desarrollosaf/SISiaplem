@@ -1,6 +1,6 @@
 import { Component, OnInit, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   SubfondoService,
   SubfondoItem,
@@ -120,10 +120,13 @@ export class CgcaSubfondoComponent implements OnInit {
     private svc: SubfondoService,
     private fichaSvc: FichaValoracionService,
     private router: Router,
+    private rutaActiva: ActivatedRoute,
   ) {}
 
   ngOnInit() {
     this.cargar();
+    // /admin/instrumentos/fichas abre directamente la pestaña de fichas de valoración.
+    if (this.rutaActiva.snapshot.data['tab'] === 'fichas') this.cambiarTab('fichas');
     this.svc.getDependencias().subscribe({
       next: d => this.dependencias.set(d),
       error: () => {},

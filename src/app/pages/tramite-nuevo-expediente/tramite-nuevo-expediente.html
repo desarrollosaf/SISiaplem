@@ -1,0 +1,134 @@
+<div class="pg-cab">
+  <div class="pg-cab-icono"><i class="bi bi-folder-plus"></i></div>
+  <div class="pg-cab-texto">
+    <div class="pg-cab-miga">Archivo de Trámite</div>
+    <h1>Nuevo expediente</h1>
+    <p>Elige la serie documental a la que pertenece y captura sus datos de identificación.</p>
+  </div>
+  <div class="pg-cab-acc">
+    <a class="pg-btn-borde" routerLink="/tramite/expedientes"><i class="bi bi-folder2-open"></i>Expedientes abiertos</a>
+  </div>
+</div>
+
+<ol class="ne-pasos">
+  <li [class.hecho]="paso() > 1" [class.actual]="paso() === 1"><span>1</span>Serie documental</li>
+  <li [class.hecho]="paso() > 2" [class.actual]="paso() === 2"><span>2</span>Datos del expediente</li>
+  <li [class.actual]="paso() === 3"><span>3</span>Listo</li>
+</ol>
+
+@if (error()) {
+  <div class="pg-nota pg-error"><i class="bi bi-exclamation-triangle-fill"></i><span>{{ error() }}</span></div>
+}
+
+@if (creado(); as exp) {
+  <div class="pg-card">
+    <div class="ne-listo">
+      <div class="ne-listo-icono"><i class="bi bi-check-lg"></i></div>
+      <h2>Expediente creado</h2>
+      <p><b>{{ exp.nombre_ex }}</b> · {{ exp.anio }}<br>{{ elegido()?.codigo }} {{ elegido()?.nombre }}</p>
+      <div class="ne-listo-acc">
+        <a class="pg-btn" [routerLink]="['/tramite/expediente', exp.id]"><i class="bi bi-file-earmark-plus"></i>Abrir y agregar documentos</a>
+        <button class="pg-btn sec" (click)="otro()"><i class="bi bi-plus-lg"></i>Crear otro en la misma serie</button>
+      </div>
+    </div>
+  </div>
+} @else if (cargando()) {
+  <div class="pg-card">@for (i of [1,2,3,4,5]; track i) { <div class="pg-skel"></div> }</div>
+} @else if (!destinos().length && !error()) {
+  <div class="pg-card">
+    <div class="pg-vacio">
+      <i class="bi bi-diagram-3"></i>
+      <b>No tienes series documentales asignadas</b>
+      <p>Los expedientes se crean dentro de las series de la unidad administrativa de la que eres responsable de archivo.
+        Pide a la administración que te registre como responsable o que asigne series a tu unidad.</p>
+    </div>
+  </div>
+} @else if (!elegido()) {
+  <div class="pg-card">
+    <div class="pg-card-cab">
+      <h2><i class="bi bi-diagram-3"></i>¿A qué serie pertenece?</h2>
+      <div class="pg-buscar">
+        <i class="bi bi-search"></i>
+        <input type="search" placeholder="Buscar por código o nombre…" aria-label="Buscar serie"
+               [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)">
+      </div>
+    </div>
+    @for (g of grupos(); track g.unidad) {
+      <div class="ne-unidad"><i class="bi bi-building"></i>{{ g.unidad }}</div>
+      <div class="ne-lista">
+        @for (d of g.items; track d.clave) {
+          <button type="button" class="ne-serie" (click)="elegir(d)">
+            <span class="pg-cod">{{ d.codigo }}</span>
+            <span class="ne-serie-nombre">
+              {{ d.nombre }}
+              @if (d.serie) { <small>Subserie de {{ d.serie }}</small> }
+            </span>
+            <span class="pg-chip">{{ d.expedientes }} exp.</span>
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        }
+      </div>
+    } @empty {
+      <div class="pg-vacio"><i class="bi bi-search"></i><b>Sin coincidencias</b><p>Ninguna serie coincide con «{{ busqueda() }}».</p></div>
+    }
+  </div>
+} @else {
+  <div class="pg-card">
+    <div class="ne-elegida">
+      <div>
+        <small>{{ elegido()!.tipo === 'serie' ? 'Serie' : 'Subserie' }} · {{ elegido()!.unidad }}</small>
+        <div><span class="pg-cod">{{ elegido()!.codigo }}</span> <b>{{ elegido()!.nombre }}</b></div>
+      </div>
+      <button class="pg-btn sec chico" (click)="cambiarSerie()"><i class="bi bi-arrow-left-right"></i>Cambiar</button>
+    </div>
+
+    <form class="ne-form" (ngSubmit)="guardar()">
+      <label class="ne-campo ne-ancho">
+        <span>Nombre del expediente <em>*</em></span>
+        <input type="text" maxlength="250" placeholder="Ej. Contratos de mantenimiento 2026" name="nombre"
+               [ngModel]="nombre()" (ngModelChange)="nombre.set($event)" autofocus>
+        <small>Usa un nombre que identifique el asunto; mínimo 3 caracteres.</small>
+      </label>
+
+      <label class="ne-campo">
+        <span>Año <em>*</em></span>
+        <input type="text" inputmode="numeric" maxlength="4" name="anio" [class.mal]="!anioValido()"
+               [ngModel]="anio()" (ngModelChange)="anio.set($event)">
+        @if (!anioValido()) { <small class="mal">Escribe un año de 4 dígitos.</small> }
+      </label>
+
+      <div class="ne-campo ne-ancho">
+        <span>Clasificación de la información <em>*</em></span>
+        <div class="ne-opciones">
+          @for (t of tipos(); track t.id) {
+            <button type="button" class="ne-opcion" [class.activo]="tipo() === t.id" (click)="tipo.set(t.id)">
+              <i class="bi" [class.bi-unlock]="t.tipo === 'Público'" [class.bi-lock]="t.tipo !== 'Público'"></i>{{ t.tipo }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="ne-campo ne-ancho">
+        <label class="ne-check">
+          <input type="checkbox" [ngModel]="asignar()" (ngModelChange)="asignar.set($event)" name="asignar">
+          <span>Asignar a otro servidor público<small>Si no lo marcas, el expediente queda a tu cargo.</small></span>
+        </label>
+        @if (asignar()) {
+          <app-searchable-select [options]="servidoresOpc()" [value]="responsable()" (valueChange)="responsable.set($event)"
+                                 placeholder="Buscar por nombre o RFC…" emptyLabel="— Selecciona al responsable —" />
+        }
+      </div>
+
+      @if (errorGuardar()) {
+        <div class="pg-nota pg-error ne-ancho"><i class="bi bi-exclamation-triangle-fill"></i><span>{{ errorGuardar() }}</span></div>
+      }
+
+      <div class="ne-pie ne-ancho">
+        <a class="pg-btn sec" routerLink="/tramite/inventario">Cancelar</a>
+        <button type="submit" class="pg-btn" [disabled]="!valido() || guardando()">
+          <i class="bi bi-check-lg"></i>{{ guardando() ? 'Creando…' : 'Crear expediente' }}
+        </button>
+      </div>
+    </form>
+  </div>
+}

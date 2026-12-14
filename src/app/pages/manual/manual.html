@@ -1,0 +1,63 @@
+<div class="pg-cab">
+  <div class="pg-cab-icono"><i class="bi bi-book"></i></div>
+  <div class="pg-cab-texto">
+    <div class="pg-cab-miga">Herramientas</div>
+    <h1>Manual de usuario</h1>
+    <p>Guía paso a paso de lo que puedes hacer en el sistema, según tu perfil.</p>
+  </div>
+  <div class="pg-cab-acc mn-no-imp">
+    <button class="pg-btn-claro" (click)="imprimir()"><i class="bi bi-printer"></i>Imprimir o guardar PDF</button>
+    <a class="pg-btn-borde" routerLink="/tickets"><i class="bi bi-headset"></i>Pedir asesoría</a>
+  </div>
+</div>
+
+<div class="mn-caja">
+  <aside class="mn-indice mn-no-imp">
+    <div class="pg-buscar">
+      <i class="bi bi-search"></i>
+      <input type="search" placeholder="¿Qué necesitas hacer?" aria-label="Buscar en el manual"
+             [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)">
+    </div>
+    <nav aria-label="Capítulos">
+      @for (c of capitulos(); track c.clave) {
+        <button type="button" (click)="ir(c.clave)"><i class="bi" [class]="c.icono"></i>{{ c.titulo }}<em>{{ c.temas.length }}</em></button>
+      }
+    </nav>
+    @if (hayOcultos()) {
+      <label class="mn-todo">
+        <input type="checkbox" [ngModel]="todo()" (ngModelChange)="todo.set($event)">
+        Mostrar también lo de otros perfiles
+      </label>
+    }
+  </aside>
+
+  <div class="mn-contenido">
+    @for (c of capitulos(); track c.clave) {
+      <section class="pg-card" [id]="'cap-' + c.clave">
+        <div class="pg-card-cab">
+          <h2><i class="bi" [class]="c.icono"></i>{{ c.titulo }}</h2>
+          <small>{{ c.intro }}</small>
+        </div>
+        @for (t of c.temas; track t.titulo) {
+          <div class="mn-tema" [class.abierto]="estaAbierto(c.clave + t.titulo)">
+            <button type="button" class="mn-tema-cab" (click)="alternar(c.clave + t.titulo)" [attr.aria-expanded]="estaAbierto(c.clave + t.titulo)">
+              <span><b>{{ t.titulo }}</b><small>{{ t.resumen }}</small></span>
+              <i class="bi bi-chevron-down"></i>
+            </button>
+            <div class="mn-tema-cuerpo">
+              <ol>@for (p of t.pasos; track p) { <li>{{ p }}</li> }</ol>
+              @if (t.ruta) { <a class="pg-btn sec chico mn-no-imp" [routerLink]="t.ruta">{{ t.accion }}<i class="bi bi-arrow-right"></i></a> }
+            </div>
+          </div>
+        }
+      </section>
+    } @empty {
+      <div class="pg-card">
+        <div class="pg-vacio">
+          <i class="bi bi-search"></i><b>No encontramos «{{ busqueda() }}»</b>
+          <p>Prueba con otra palabra o <a routerLink="/tickets">solicita asesoría técnica</a>.</p>
+        </div>
+      </div>
+    }
+  </div>
+</div>

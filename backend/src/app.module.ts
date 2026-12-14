@@ -22,6 +22,7 @@ import { ConsultasModule } from './consultas/consultas.module';
 import { ConcentracionModule } from './concentracion/concentracion.module';
 import { TicketsModule } from './tickets/tickets.module';
 import { EstructuraModule } from './estructura/estructura.module';
+import { PanelModule } from './panel/panel.module';
 
 @Module({
   imports: [
@@ -73,6 +74,7 @@ import { EstructuraModule } from './estructura/estructura.module';
     ConcentracionModule,
     TicketsModule,
     EstructuraModule,
+    PanelModule,
   ],
   controllers: [AppController],
   providers: [AppService],

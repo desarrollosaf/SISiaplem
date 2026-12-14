@@ -1,0 +1,18 @@
+.hi-subfondo { display: flex; align-items: center; gap: 9px; padding: 13px 18px 6px; font-weight: 700; font-size: .92rem; color: var(--text-dark); }
+.hi-subfondo i { color: var(--primary); }
+.hi-seccion { padding: 8px 18px; font-size: .74rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); }
+.hi-acc { white-space: nowrap; }
+.hi-acc .pg-btn { margin-right: 4px; }
+.hi-global { display: flex; align-items: center; gap: 18px; padding: 18px; border-bottom: 1px solid var(--border); }
+.hi-global-num { font-size: 2.1rem; font-weight: 700; color: #18794e; font-variant-numeric: tabular-nums; }
+.hi-global-barra { flex: 1; }
+.hi-global-barra .pg-barra { height: 12px; margin-bottom: 6px; }
+.hi-global-barra small { color: var(--text-muted); font-size: .8rem; }
+.hi-avance { display: flex; align-items: center; gap: 10px; }
+.hi-avance .pg-barra { flex: 1; }
+.hi-avance span { font-size: .78rem; font-variant-numeric: tabular-nums; color: var(--text-muted); width: 36px; text-align: right; }
+.pg-nota a { color: var(--primary); font-weight: 600; }
+
+.hi-fija { table-layout: fixed; min-width: 760px; }
+.hi-fija td { overflow-wrap: anywhere; }
+.hi-fija .pg-cod { white-space: normal; }

@@ -41,75 +41,37 @@
   </div>
 }
 
-<!-- ===== STATS CARDS ===== -->
-<div class="row g-3 mb-4">
-
-  @if (auth.hasRole('RAT', 'ADMIM')) {
-    <div [class]="auth.hasRole('ADMIM') ? 'col-xl-3 col-sm-6' : 'col-sm-6'">
-      <div class="stat-card" style="border-left-color:#7B1D4C">
-        <div class="stat-card-header">
-          <div>
-            <div class="stat-value">1,284</div>
-            <div class="stat-label">Expedientes en Trámite</div>
-          </div>
-          <div class="stat-icon" style="background:rgba(123,29,76,0.1);color:#7B1D4C">
-            <i class="bi bi-file-earmark-text-fill"></i>
-          </div>
-        </div>
-        <div class="stat-trend text-success"><i class="bi bi-arrow-up-short"></i>12% este mes</div>
-      </div>
-    </div>
+<!-- ===== CIFRAS (datos reales de /api/panel/resumen) ===== -->
+<div class="pg-tiles">
+  @if (auth.hasRole('RAT')) {
+    <a class="pg-tile" routerLink="/tramite/expedientes">
+      <div class="pg-tile-icono"><i class="bi bi-folder2-open"></i></div>
+      <div><div class="pg-tile-valor">{{ resumen()?.expedientes?.abiertos ?? '—' }}</div><div class="pg-tile-etq">Expedientes abiertos en trámite</div></div>
+    </a>
+    <a class="pg-tile" routerLink="/tramite/transferencias">
+      <div class="pg-tile-icono ambar"><i class="bi bi-truck"></i></div>
+      <div><div class="pg-tile-valor">{{ resumen()?.expedientes?.enTransferencia ?? '—' }}</div><div class="pg-tile-etq">En transferencia primaria</div></div>
+    </a>
   }
-
-  @if (auth.hasRole('RAC', 'ADMIM')) {
-    <div [class]="auth.hasRole('ADMIM') ? 'col-xl-3 col-sm-6' : 'col-sm-6'">
-      <div class="stat-card" style="border-left-color:#0d6efd">
-        <div class="stat-card-header">
-          <div>
-            <div class="stat-value">856</div>
-            <div class="stat-label">En Concentración</div>
-          </div>
-          <div class="stat-icon" style="background:rgba(13,110,253,0.1);color:#0d6efd">
-            <i class="bi bi-archive-fill"></i>
-          </div>
-        </div>
-        <div class="stat-trend text-muted"><i class="bi bi-dash"></i>Sin cambios</div>
-      </div>
-    </div>
+  @if (auth.hasRole('RAC')) {
+    <a class="pg-tile" routerLink="/concentracion/expedientes">
+      <div class="pg-tile-icono azul"><i class="bi bi-archive"></i></div>
+      <div><div class="pg-tile-valor">{{ resumen()?.expedientes?.enConcentracion ?? '—' }}</div><div class="pg-tile-etq">En Archivo de Concentración</div></div>
+    </a>
   }
-
-  @if (auth.hasRole('RAH', 'ADMIM')) {
-    <div [class]="auth.hasRole('ADMIM') ? 'col-xl-3 col-sm-6' : 'col-sm-6'">
-      <div class="stat-card" style="border-left-color:#198754">
-        <div class="stat-card-header">
-          <div>
-            <div class="stat-value">2,431</div>
-            <div class="stat-label">En Archivo Histórico</div>
-          </div>
-          <div class="stat-icon" style="background:rgba(25,135,84,0.1);color:#198754">
-            <i class="bi bi-collection-fill"></i>
-          </div>
-        </div>
-        <div class="stat-trend text-success"><i class="bi bi-arrow-up-short"></i>34 nuevos este año</div>
-      </div>
-    </div>
+  @if (auth.hasRole('RAH')) {
+    <a class="pg-tile" routerLink="/historico/fondos">
+      <div class="pg-tile-icono verde"><i class="bi bi-collection"></i></div>
+      <div><div class="pg-tile-valor">{{ resumen()?.destino?.conservacion ?? '—' }}</div><div class="pg-tile-etq">Series de conservación permanente</div></div>
+    </a>
   }
-
-  <div [class]="auth.hasRole('ADMIM') ? 'col-xl-3 col-sm-6' : 'col-sm-6'">
-    <div class="stat-card" style="border-left-color:#fd7e14">
-      <div class="stat-card-header">
-        <div>
-          <div class="stat-value">23</div>
-          <div class="stat-label">Préstamos Activos</div>
-        </div>
-        <div class="stat-icon" style="background:rgba(253,126,20,0.1);color:#fd7e14">
-          <i class="bi bi-hand-index-thumb-fill"></i>
-        </div>
-      </div>
-      <div class="stat-trend text-warning"><i class="bi bi-exclamation-circle me-1"></i>5 por vencer</div>
+  <a class="pg-tile" [routerLink]="auth.hasRole('RAC') ? '/concentracion/prestamos' : '/tramite/consulta-expedientes'">
+    <div class="pg-tile-icono gris"><i class="bi bi-hand-index-thumb"></i></div>
+    <div>
+      <div class="pg-tile-valor">{{ resumen()?.consultas?.vigentes ?? '—' }}</div>
+      <div class="pg-tile-etq">Préstamos vigentes@if (resumen()?.consultas?.porVencer) { · {{ resumen()!.consultas.porVencer }} por vencer }</div>
     </div>
-  </div>
-
+  </a>
 </div>
 
 <!-- ===== ACCESOS RÁPIDOS + AVISOS + ACTIVIDAD/POR VENCER ===== -->
@@ -129,7 +91,7 @@
       </a>
     </div>
     <div class="col-xl-4 col-md-4 col-sm-4 col-6">
-      <a class="quick-card" routerLink="/tramite/prestamos">
+      <a class="quick-card" routerLink="/tramite/consulta-expedientes">
         <div class="quick-card-icon" style="background:rgba(13,110,253,0.1);color:#0d6efd">
           <i class="bi bi-search"></i>
         </div>
@@ -189,7 +151,7 @@
         <div class="quick-card-icon" style="background:rgba(13,110,253,0.1);color:#0d6efd">
           <i class="bi bi-eye"></i>
         </div>
-        <div class="quick-card-label">Consulta<br>Pública</div>
+        <div class="quick-card-label">Consulta de<br>expedientes</div>
       </a>
     </div>
     <div class="col-xl-4 col-md-4 col-sm-4 col-6">
@@ -205,7 +167,7 @@
   <!-- ADMIM: todo -->
   @if (auth.hasRole('ADMIM')) {
     <div class="col-xl-2 col-md-3 col-sm-4 col-6">
-      <a class="quick-card" routerLink="/tramite/expedientes">
+      <a class="quick-card" routerLink="/tramite/nuevo-expediente">
         <div class="quick-card-icon" style="background:rgba(123,29,76,0.1);color:#7B1D4C">
           <i class="bi bi-file-earmark-plus"></i>
         </div>
@@ -213,11 +175,11 @@
       </a>
     </div>
     <div class="col-xl-2 col-md-3 col-sm-4 col-6">
-      <a class="quick-card" routerLink="/tramite/prestamos">
+      <a class="quick-card" routerLink="/admin/estructura">
         <div class="quick-card-icon" style="background:rgba(13,110,253,0.1);color:#0d6efd">
-          <i class="bi bi-search"></i>
+          <i class="bi bi-diagram-3"></i>
         </div>
-        <div class="quick-card-label">Búsqueda<br>General</div>
+        <div class="quick-card-label">Estructura<br>orgánica</div>
       </a>
     </div>
     <div class="col-xl-2 col-md-3 col-sm-4 col-6">
@@ -325,7 +287,7 @@
             <span class="status-badge status-pending">{{ item.dias_restantes }}d</span>
           </div>
         }
-        <a routerLink="/concentracion/consultas" class="btn btn-outline-primary w-100 mt-2" style="font-size:0.78rem">Ver todos los préstamos</a>
+        <a routerLink="/concentracion/prestamos" class="btn btn-outline-primary w-100 mt-2" style="font-size:0.78rem">Ver todos los préstamos</a>
       </div>
     </div>
   }
@@ -411,7 +373,7 @@
               <span class="status-badge status-pending">{{ item.dias_restantes }}d</span>
             </div>
           }
-          <a routerLink="/concentracion/consultas" class="btn btn-outline-primary w-100 mt-2" style="font-size:0.78rem">Ver todos los préstamos</a>
+          <a routerLink="/concentracion/prestamos" class="btn btn-outline-primary w-100 mt-2" style="font-size:0.78rem">Ver todos los préstamos</a>
         </div>
       </div>
     }
@@ -421,31 +383,32 @@
       <div class="content-card">
         <div class="content-card-header">
           <span class="content-card-title">
-            <i class="bi bi-send-fill me-2" style="color:#0d6efd"></i>Transferencias
+            <i class="bi bi-send-fill me-2" style="color:#0d6efd"></i>Transferencias primarias
           </span>
         </div>
         <div class="p-3">
           <div class="d-flex align-items-center justify-content-between mb-2">
             <div class="d-flex align-items-center gap-2">
-              <div class="transfer-dot" style="background:#0d6efd"></div>
-              <span class="transfer-label">Trámite → Concentración</span>
+              <div class="transfer-dot" style="background:#d99a2b"></div>
+              <span class="transfer-label">Pendientes de revisión</span>
             </div>
-            <span class="transfer-count" style="color:#0d6efd">12</span>
+            <span class="transfer-count" style="color:#a15c00">{{ resumen()?.transferencias?.pendiente ?? '—' }}</span>
+          </div>
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <div class="transfer-dot" style="background:#0d6efd"></div>
+              <span class="transfer-label">Autorizadas por recibir</span>
+            </div>
+            <span class="transfer-count" style="color:#0d6efd">{{ resumen()?.transferencias?.autorizada ?? '—' }}</span>
           </div>
           <div class="d-flex align-items-center justify-content-between mb-2">
             <div class="d-flex align-items-center gap-2">
               <div class="transfer-dot" style="background:#198754"></div>
-              <span class="transfer-label">Concentración → Histórico</span>
+              <span class="transfer-label">Recibidas en Concentración</span>
             </div>
-            <span class="transfer-count" style="color:#198754">4</span>
+            <span class="transfer-count" style="color:#198754">{{ resumen()?.transferencias?.recibida ?? '—' }}</span>
           </div>
-          <div class="d-flex align-items-center justify-content-between mb-2">
-            <div class="d-flex align-items-center gap-2">
-              <div class="transfer-dot" style="background:#dc3545"></div>
-              <span class="transfer-label">Pendientes de Baja</span>
-            </div>
-            <span class="transfer-count" style="color:#dc3545">7</span>
-          </div>
+          <a routerLink="/concentracion/transferencias" class="btn btn-outline-primary w-100 mt-2" style="font-size:0.78rem">Ver transferencias primarias</a>
         </div>
       </div>
     }

@@ -5,6 +5,7 @@ import { AvisosService, Aviso } from '../../services/avisos.service';
 import { AuthService } from '../../services/auth.service';
 import { GuiaService, ActividadReciente, ExpedienteListoTransferir } from '../../services/guia.service';
 import { ConsultasService, SolicitudPorVencer } from '../../services/consultas.service';
+import { PanelService, Resumen } from '../../services/panel.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -16,6 +17,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   protected auth = inject(AuthService);
   protected guiaSvc = inject(GuiaService);
   protected consultasSvc = inject(ConsultasService);
+  private panelSvc = inject(PanelService);
 
   currentTime = signal('');
   currentDate = signal('');
@@ -24,6 +26,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   actividadReciente = signal<ActividadReciente[]>([]);
   porVencer = signal<SolicitudPorVencer[]>([]);
   listosParaTransferir = signal<ExpedienteListoTransferir[]>([]);
+  resumen = signal<Resumen | null>(null);
 
   // La actividad reciente es de Archivo de Trámite: no aplica para RAC/RAH (solo Concentración/Histórico)
   mostrarActividad = computed(() => {
@@ -36,6 +39,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.updateClock();
     this.clockInterval = setInterval(() => this.updateClock(), 1000);
+    this.panelSvc.resumen().subscribe({ next: (d) => this.resumen.set(d) });
     this.avisosSvc.getRecientes(6).subscribe({ next: (data) => this.avisosRecientes.set(data) });
 
     const rfc = this.auth.userRfc();

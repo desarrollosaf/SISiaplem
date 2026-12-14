@@ -1,0 +1,106 @@
+<div class="pg-cab">
+  <div class="pg-cab-icono"><i class="bi bi-journals"></i></div>
+  <div class="pg-cab-texto">
+    <div class="pg-cab-miga">Administración</div>
+    <h1>Series documentales</h1>
+    <p>Todas las series y subseries del cuadro de clasificación, con su valoración, vigencias y destino final.</p>
+  </div>
+  <div class="pg-cab-acc">
+    <button class="pg-btn-claro" (click)="exportar()" [disabled]="!filtradas().length"><i class="bi bi-download"></i>Exportar CSV</button>
+    <a class="pg-btn-borde" routerLink="/admin/instrumentos/cgca"><i class="bi bi-pencil-square"></i>Editar en el CGCA</a>
+  </div>
+</div>
+
+@if (error()) { <div class="pg-nota pg-error"><i class="bi bi-exclamation-triangle-fill"></i><span>{{ error() }}</span></div> }
+
+<div class="pg-tiles">
+  <button class="pg-tile" [class.activo]="!estado() && !destino()" (click)="filtrar('estado', ''); filtrar('destino', '')">
+    <div class="pg-tile-icono"><i class="bi bi-journals"></i></div>
+    <div><div class="pg-tile-valor">{{ cuenta().total }}</div><div class="pg-tile-etq">Series y subseries</div></div></button>
+  <button class="pg-tile" [class.activo]="estado() === 'activas'" (click)="filtrar('estado', 'activas')">
+    <div class="pg-tile-icono verde"><i class="bi bi-check2-circle"></i></div>
+    <div><div class="pg-tile-valor">{{ cuenta().activas }}</div><div class="pg-tile-etq">Activas</div></div></button>
+  <button class="pg-tile" [class.activo]="estado() === 'conExp'" (click)="filtrar('estado', 'conExp')">
+    <div class="pg-tile-icono azul"><i class="bi bi-folder2"></i></div>
+    <div><div class="pg-tile-valor">{{ cuenta().conExpedientes }}</div><div class="pg-tile-etq">Con expedientes</div></div></button>
+  <button class="pg-tile" [class.activo]="destino() === 'Conservación'" (click)="filtrar('destino', 'Conservación')">
+    <div class="pg-tile-icono ambar"><i class="bi bi-shield-check"></i></div>
+    <div><div class="pg-tile-valor">{{ cuenta().conservacion }}</div><div class="pg-tile-etq">De conservación permanente</div></div></button>
+  <button class="pg-tile" [class.activo]="estado() === 'sinUnidad'" (click)="filtrar('estado', 'sinUnidad')">
+    <div class="pg-tile-icono rojo"><i class="bi bi-exclamation-circle"></i></div>
+    <div><div class="pg-tile-valor">{{ cuenta().sinUnidad }}</div><div class="pg-tile-etq">Activas sin unidad asignada</div></div></button>
+</div>
+
+<div class="pg-card">
+  <div class="pg-card-cab">
+    <h2><i class="bi bi-table"></i>{{ filtradas().length }} resultado{{ filtradas().length === 1 ? '' : 's' }}</h2>
+    <div class="se-filtros">
+      <select class="pg-select" aria-label="Subfondo" [ngModel]="subfondo()" (ngModelChange)="filtrar('subfondo', $event)">
+        <option value="">Todos los subfondos</option>
+        @for (s of subfondos(); track s) { <option [value]="s">{{ s }}</option> }
+      </select>
+      <select class="pg-select" aria-label="Destino final" [ngModel]="destino()" (ngModelChange)="filtrar('destino', $event)">
+        <option value="">Cualquier destino</option>
+        <option value="Eliminación">Eliminación</option>
+        <option value="Conservación">Conservación</option>
+        <option value="sin">Sin definir</option>
+      </select>
+      <select class="pg-select" aria-label="Estado" [ngModel]="estado()" (ngModelChange)="filtrar('estado', $event)">
+        <option value="">Todas</option>
+        <option value="activas">Activas</option>
+        <option value="inactivas">Inactivas</option>
+        <option value="conExp">Con expedientes</option>
+        <option value="sinUnidad">Sin unidad asignada</option>
+      </select>
+      <div class="pg-buscar"><i class="bi bi-search"></i>
+        <input type="search" placeholder="Código, nombre o unidad…" aria-label="Buscar serie" [ngModel]="busqueda()" (ngModelChange)="filtrar('busqueda', $event)"></div>
+    </div>
+  </div>
+
+  @if (cargando()) {
+    @for (i of [1,2,3,4,5,6]; track i) { <div class="pg-skel"></div> }
+  } @else if (!visibles().length) {
+    <div class="pg-vacio"><i class="bi bi-journals"></i><b>Sin resultados</b><p>Ninguna serie coincide con los filtros aplicados.</p></div>
+  } @else {
+    <div class="pg-tabla-caja">
+      <table class="pg-tabla">
+        <thead><tr><th>Código</th><th>Serie</th><th>Unidad administrativa</th><th>Valores</th><th>Vigencia</th><th>Destino final</th><th class="num">Exped.</th></tr></thead>
+        <tbody>
+          @for (s of visibles(); track s.clave) {
+            <tr>
+              <td>
+                @if (s.subfondoId && s.seccionId) {
+                  <a class="pg-cod se-cod" [routerLink]="['/admin/instrumentos/cgca/subfondo', s.subfondoId, 'seccion', s.seccionId]" title="Abrir su sección en el CGCA">{{ s.codigo }}</a>
+                } @else { <span class="pg-cod">{{ s.codigo }}</span> }
+              </td>
+              <td class="se-nombre">{{ s.nombre }}
+                @if (s.tipo === 'subserie') { <span class="pg-chip">Subserie</span> }
+                @if (!s.activa) { <span class="pg-chip mal">Inactiva</span> }
+                <span class="sub">{{ s.seccion }}</span></td>
+              <td>@if (s.unidad) { {{ s.unidad }} } @else { <span class="pg-chip aviso">Sin asignar</span> }</td>
+              <td>@for (v of s.valores; track v) { <span class="pg-chip se-valor">{{ v }}</span> } @empty { — }</td>
+              <td class="se-vig">
+                @if (s.anioTramite != null || s.aniosConcentracion != null) {
+                  <b>{{ (s.anioTramite ?? 0) + (s.aniosConcentracion ?? 0) }} años</b>
+                  <span class="sub">{{ s.anioTramite ?? 0 }} trámite + {{ s.aniosConcentracion ?? 0 }} concentr.</span>
+                } @else { — }
+              </td>
+              <td>
+                @if (s.destino) { <span class="pg-chip" [class.guinda]="s.destino === 'Conservación'">{{ s.destino }}</span> } @else { <span class="pg-chip aviso">Sin definir</span> }
+                @if (s.tecnica) { <span class="sub">Selección: {{ s.tecnica }}</span> }
+              </td>
+              <td class="num">{{ s.expedientes }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="se-pie">
+      <span>Página {{ pagina() > paginas() ? paginas() : pagina() }} de {{ paginas() }}</span>
+      <div>
+        <button class="pg-btn sec chico" (click)="ir(-1)" [disabled]="pagina() <= 1"><i class="bi bi-chevron-left"></i>Anterior</button>
+        <button class="pg-btn sec chico" (click)="ir(1)" [disabled]="pagina() >= paginas()">Siguiente<i class="bi bi-chevron-right"></i></button>
+      </div>
+    </div>
+  }
+</div>

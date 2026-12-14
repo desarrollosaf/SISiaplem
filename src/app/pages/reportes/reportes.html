@@ -1,0 +1,161 @@
+<div class="pg-cab">
+  <div class="pg-cab-icono"><i class="bi bi-bar-chart-line"></i></div>
+  <div class="pg-cab-texto">
+    <div class="pg-cab-miga">Herramientas</div>
+    <h1>Reportes y estadísticas</h1>
+    <p>
+      @if (r()?.alcance === 'departamentos') { Cifras de las {{ r()!.unidades }} unidad(es) administrativa(s) a tu cargo. }
+      @else { Cifras de todo el Sistema Institucional de Archivos. }
+      @if (r()) { Calculado el {{ r()!.generado | date:'dd/MM/yyyy, HH:mm' }}. }
+    </p>
+  </div>
+  <div class="pg-cab-acc rp-no-imp"><button class="pg-btn-claro" (click)="imprimir()"><i class="bi bi-printer"></i>Imprimir</button></div>
+</div>
+
+@if (error()) { <div class="pg-nota pg-error"><i class="bi bi-exclamation-triangle-fill"></i><span>{{ error() }}</span></div> }
+
+@if (cargando()) {
+  <div class="pg-card">@for (i of [1,2,3,4,5]; track i) { <div class="pg-skel"></div> }</div>
+} @else if (r(); as d) {
+
+  <div class="pg-tiles">
+    <div class="pg-tile"><div class="pg-tile-icono"><i class="bi bi-folder2"></i></div>
+      <div><div class="pg-tile-valor">{{ d.expedientes.total }}</div><div class="pg-tile-etq">Expedientes registrados</div></div></div>
+    <div class="pg-tile"><div class="pg-tile-icono verde"><i class="bi bi-folder2-open"></i></div>
+      <div><div class="pg-tile-valor">{{ d.expedientes.abiertos }}</div><div class="pg-tile-etq">Abiertos en trámite</div></div></div>
+    <div class="pg-tile"><div class="pg-tile-icono ambar"><i class="bi bi-truck"></i></div>
+      <div><div class="pg-tile-valor">{{ d.expedientes.enTransferencia }}</div><div class="pg-tile-etq">En transferencia primaria</div></div></div>
+    <div class="pg-tile"><div class="pg-tile-icono azul"><i class="bi bi-archive"></i></div>
+      <div><div class="pg-tile-valor">{{ d.expedientes.enConcentracion }}</div><div class="pg-tile-etq">En Concentración</div></div></div>
+    <div class="pg-tile"><div class="pg-tile-icono gris"><i class="bi bi-hand-index-thumb"></i></div>
+      <div><div class="pg-tile-valor">{{ d.consultas.vigentes }}</div><div class="pg-tile-etq">Préstamos vigentes</div></div></div>
+  </div>
+
+  <div class="pg-card">
+    <div class="pg-card-cab"><h2><i class="bi bi-arrow-repeat"></i>Ciclo de vida de los expedientes</h2><small>{{ d.expedientes.total }} en total</small></div>
+    <div class="pg-card-cuerpo">
+      @if (d.expedientes.total) {
+        <div class="rp-apilada" role="img" aria-label="Distribución de expedientes por etapa">
+          @for (c of ciclo(); track c.etq) {
+            @if (c.n) { <span [style.width.%]="c.pct" [style.background]="c.color" [title]="c.etq + ': ' + c.n"></span> }
+          }
+        </div>
+        <div class="rp-leyenda">
+          @for (c of ciclo(); track c.etq) {
+            <div><i [style.background]="c.color"></i><b>{{ c.n }}</b>{{ c.etq }}</div>
+          }
+        </div>
+      } @else {
+        <div class="pg-vacio"><i class="bi bi-folder2"></i><b>Sin expedientes</b><p>Aún no hay expedientes registrados en este alcance.</p></div>
+      }
+    </div>
+  </div>
+
+  <div class="pg-dos">
+    <div class="pg-card">
+      <div class="pg-card-cab"><h2><i class="bi bi-calendar3"></i>Expedientes por año</h2></div>
+      <div class="pg-card-cuerpo">
+        @if (d.porAnio.length) {
+          <div class="rp-columnas">
+            @for (a of d.porAnio; track a.anio) {
+              <div class="rp-col">
+                <b>{{ a.abiertos + a.cerrados }}</b>
+                <div class="rp-col-barra" [style.height.px]="8 + ((a.abiertos + a.cerrados) / maxAnio()) * 120">
+                  <span class="cerr" [style.flex]="a.cerrados" [title]="a.cerrados + ' cerrados'"></span>
+                  <span class="abie" [style.flex]="a.abiertos" [title]="a.abiertos + ' abiertos'"></span>
+                </div>
+                <small>{{ a.anio }}</small>
+              </div>
+            }
+          </div>
+          <div class="rp-leyenda"><div><i style="background:#960048"></i>Abiertos</div><div><i style="background:#d9b4c7"></i>Cerrados</div></div>
+        } @else { <div class="pg-vacio"><p>Sin datos.</p></div> }
+      </div>
+    </div>
+
+    <div class="pg-card">
+      <div class="pg-card-cab"><h2><i class="bi bi-shield-lock"></i>Clasificación de la información</h2></div>
+      <div class="pg-card-cuerpo">
+        @for (c of d.porClasificacion; track c.tipo) {
+          <div class="rp-hbar"><span class="rp-hbar-etq">{{ c.tipo }}</span><div class="pg-barra"><span [style.width.%]="(c.total / maxClasif()) * 100"></span></div><b>{{ c.total }}</b></div>
+        } @empty { <div class="pg-vacio"><p>Sin datos.</p></div> }
+      </div>
+    </div>
+  </div>
+
+  <div class="pg-dos">
+    <div class="pg-card">
+      <div class="pg-card-cab"><h2><i class="bi bi-building"></i>Unidades con más expedientes</h2></div>
+      <div class="pg-card-cuerpo">
+        @for (u of d.porUnidad; track u.nombre) {
+          <div class="rp-hbar ancho"><span class="rp-hbar-etq" [title]="u.nombre">{{ u.nombre }}</span><div class="pg-barra"><span [style.width.%]="(u.total / maxUnidad()) * 100"></span></div><b>{{ u.total }}</b></div>
+        } @empty { <div class="pg-vacio"><p>Sin datos.</p></div> }
+      </div>
+    </div>
+    <div class="pg-card">
+      <div class="pg-card-cab"><h2><i class="bi bi-journals"></i>Series más utilizadas</h2></div>
+      <div class="pg-card-cuerpo">
+        @for (s of d.topSeries; track s.codigo + s.nombre) {
+          <div class="rp-hbar ancho"><span class="rp-hbar-etq" [title]="s.codigo + ' ' + s.nombre"><span class="pg-cod">{{ s.codigo }}</span> {{ s.nombre }}</span><div class="pg-barra"><span [style.width.%]="(s.total / maxSerie()) * 100"></span></div><b>{{ s.total }}</b></div>
+        } @empty { <div class="pg-vacio"><p>Sin datos.</p></div> }
+      </div>
+    </div>
+  </div>
+
+  <div class="rp-tres">
+    <div class="pg-card">
+      <div class="pg-card-cab"><h2><i class="bi bi-truck"></i>Transferencias primarias</h2><small>{{ totalTransf() }}</small></div>
+      <div class="pg-card-cuerpo rp-estados">
+        <div><span class="pg-chip aviso">Pendientes</span><b>{{ d.transferencias.pendiente }}</b></div>
+        <div><span class="pg-chip info">Autorizadas</span><b>{{ d.transferencias.autorizada }}</b></div>
+        <div><span class="pg-chip ok">Recibidas</span><b>{{ d.transferencias.recibida }}</b></div>
+        <div><span class="pg-chip mal">Rechazadas</span><b>{{ d.transferencias.rechazada }}</b></div>
+      </div>
+    </div>
+    <div class="pg-card">
+      <div class="pg-card-cab"><h2><i class="bi bi-hand-index-thumb"></i>Consultas y préstamos</h2></div>
+      <div class="pg-card-cuerpo rp-estados">
+        <div><span class="pg-chip aviso">Por revisar</span><b>{{ d.consultas.pendientes }}</b></div>
+        <div><span class="pg-chip ok">Vigentes</span><b>{{ d.consultas.vigentes }}</b></div>
+        <div><span class="pg-chip">Vencidas</span><b>{{ d.consultas.vencidas }}</b></div>
+        <div><span class="pg-chip mal">Rechazadas</span><b>{{ d.consultas.rechazadas }}</b></div>
+      </div>
+    </div>
+    <div class="pg-card">
+      <div class="pg-card-cab"><h2><i class="bi bi-headset"></i>Asesoría técnica</h2><small>{{ totalAsesorias() }}</small></div>
+      <div class="pg-card-cuerpo rp-estados">
+        @for (a of d.asesorias; track a.estado) {
+          <div><span class="pg-chip guinda">{{ estadoTicket(a.estado) }}</span><b>{{ a.total }}</b></div>
+        } @empty { <p class="text-muted small mb-0">Sin solicitudes registradas.</p> }
+      </div>
+    </div>
+  </div>
+
+  <div class="pg-card">
+    <div class="pg-card-cab"><h2><i class="bi bi-diagram-3"></i>Cuadro General de Clasificación Archivística</h2></div>
+    <div class="pg-card-cuerpo rp-cuadro">
+      <div><b>{{ d.cuadro.subfondos }}</b>Subfondos</div>
+      <div><b>{{ d.cuadro.secciones }}</b>Secciones</div>
+      <div><b>{{ d.cuadro.series }}</b>Series</div>
+      <div><b>{{ d.cuadro.subseries }}</b>Subseries</div>
+      <div><b>{{ d.cuadro.tiposDocumentales }}</b>Tipos documentales</div>
+      <div><b>{{ d.destino.eliminacion }}</b>Con destino de eliminación</div>
+      <div><b>{{ d.destino.conservacion }}</b>De conservación permanente</div>
+    </div>
+  </div>
+
+  @if (descargas().length) {
+    <div class="pg-card rp-no-imp">
+      <div class="pg-card-cab"><h2><i class="bi bi-file-earmark-pdf"></i>Formatos oficiales en PDF</h2><small>Se generan con la información de tus unidades</small></div>
+      <div class="pg-card-cuerpo rp-descargas">
+        @for (x of descargas(); track x.titulo) {
+          <button type="button" (click)="abrir(x)">
+            <i class="bi" [class]="x.icono"></i>
+            <span><b>{{ x.titulo }}</b><small>{{ x.detalle }}</small></span>
+            <i class="bi bi-download"></i>
+          </button>
+        }
+      </div>
+    </div>
+  }
+}
