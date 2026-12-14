@@ -284,7 +284,7 @@ export class GuiaController {
     const buffer = await this.guiaService.getIndicePdf(id, 'fisico');
     res.set({
       'Content-Type': 'application/pdf',
-      'Content-Disposition': 'inline; filename="Index.pdf"',
+      'Content-Disposition': `inline; filename="Indice-fisico-${id}.pdf"`,
     });
     res.send(buffer);
   }
@@ -298,7 +298,7 @@ export class GuiaController {
     const buffer = await this.guiaService.getIndicePdf(id, 'electronico');
     res.set({
       'Content-Type': 'application/pdf',
-      'Content-Disposition': 'inline; filename="Index.pdf"',
+      'Content-Disposition': `inline; filename="Indice-electronico-${id}.pdf"`,
     });
     res.send(buffer);
   }

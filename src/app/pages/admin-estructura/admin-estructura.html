@@ -1,0 +1,326 @@
+<header class="est-cab">
+  <span class="est-cab-ico"><i class="bi bi-diagram-3"></i></span>
+  <div>
+    <h1>Estructura orgánica</h1>
+    <p>Dependencias, direcciones y departamentos, con el archivo que resguarda cada unidad.</p>
+  </div>
+</header>
+
+@if (cargando()) {
+  <div class="est-estado"><span class="spinner-border spinner-border-sm"></span> Cargando la estructura…</div>
+} @else if (error()) {
+  <div class="est-estado">
+    <i class="bi bi-exclamation-triangle"></i>
+    <strong>No se pudo cargar la estructura</strong>
+    <button type="button" class="est-btn" (click)="cargar()">Reintentar</button>
+  </div>
+} @else if (arbol(); as a) {
+
+  <!-- Resumen general -->
+  <section class="est-resumen" aria-label="Resumen">
+    <div class="est-dato"><span>Dependencias</span><strong>{{ a.resumen.dependencias }}</strong></div>
+    <div class="est-dato"><span>Direcciones</span><strong>{{ a.resumen.direcciones }}</strong></div>
+    <div class="est-dato">
+      <span>Departamentos</span><strong>{{ a.resumen.departamentos }}</strong>
+      <small>{{ a.resumen.departamentosConArchivo }} con archivo</small>
+    </div>
+    <div class="est-dato"><span>Series</span><strong>{{ a.resumen.totales.series }}</strong>
+      <small>{{ a.resumen.totales.subseries }} subseries</small>
+    </div>
+    <div class="est-dato">
+      <span>Expedientes</span><strong>{{ expedientes(a.resumen.totales) }}</strong>
+      <small>{{ a.resumen.totales.expedientesAbiertos }} abiertos · {{ a.resumen.totales.expedientesCerrados }} cerrados</small>
+    </div>
+  </section>
+
+  <div class="est-cuerpo" [class.con-panel]="seleccion()">
+
+    <!-- ============ ÁRBOL ============ -->
+    <section class="est-tarjeta">
+      <div class="est-barra">
+        <div class="est-buscar">
+          <i class="bi bi-search"></i>
+          <input type="search" placeholder="Buscar dependencia, dirección o departamento" aria-label="Buscar unidad"
+            [value]="busqueda()" (input)="busqueda.set($any($event.target).value)">
+        </div>
+        <label class="est-check">
+          <input type="checkbox" [checked]="soloConArchivo()" (change)="soloConArchivo.set($any($event.target).checked)">
+          Solo con archivo
+        </label>
+        <div class="est-barra-fin">
+          <button type="button" class="est-btn" [disabled]="filtrando()" (click)="expandirTodo()">Expandir todo</button>
+          <button type="button" class="est-btn" [disabled]="filtrando()" (click)="contraerTodo()">Contraer</button>
+        </div>
+      </div>
+
+      @if (!visibles().length) {
+        <div class="est-estado">
+          <i class="bi bi-search"></i>
+          <strong>Ninguna unidad coincide</strong>
+          <button type="button" class="est-btn" (click)="limpiarFiltros()">Quitar filtros</button>
+        </div>
+      } @else {
+        <ul class="est-arbol" role="tree">
+          @for (dep of visibles(); track dep.id) {
+            <li role="treeitem" [attr.aria-expanded]="abierto('dep-' + dep.id)">
+              <div class="est-fila n1" [class.sel]="esSeleccion('dependencia', dep.id)">
+                <button type="button" class="est-chev" [class.abre]="abierto('dep-' + dep.id)"
+                  [disabled]="!dep.direcciones.length && !dep.departamentosDirectos.length"
+                  (click)="alternar('dep-' + dep.id)" aria-label="Desplegar o contraer">
+                  <i class="bi bi-chevron-right"></i>
+                </button>
+                <button type="button" class="est-nodo" (click)="seleccionar('dependencia', dep, [])">
+                  <span class="est-ico"><i class="bi bi-bank"></i></span>
+                  <span class="est-nombre">{{ dep.nombre }}
+                    @if (!dep.activo) { <span class="est-tag">Inactiva</span> }
+                  </span>
+                  <ng-container *ngTemplateOutlet="cifras; context: { $implicit: dep.totales }" />
+                </button>
+              </div>
+
+              @if (abierto('dep-' + dep.id)) {
+                <ul class="est-rama" role="group">
+                  @for (dir of dep.direcciones; track dir.id) {
+                    <li role="treeitem" [attr.aria-expanded]="abierto('dir-' + dir.id)">
+                      <div class="est-fila n2" [class.sel]="esSeleccion('direccion', dir.id)">
+                        <button type="button" class="est-chev" [class.abre]="abierto('dir-' + dir.id)"
+                          [disabled]="!dir.departamentos.length"
+                          (click)="alternar('dir-' + dir.id)" aria-label="Desplegar o contraer">
+                          <i class="bi bi-chevron-right"></i>
+                        </button>
+                        <button type="button" class="est-nodo" (click)="seleccionar('direccion', dir, [dep.nombre])">
+                          <span class="est-ico"><i class="bi bi-building"></i></span>
+                          <span class="est-nombre">{{ dir.nombre }}
+                            @if (!dir.activo) { <span class="est-tag">Inactiva</span> }
+                          </span>
+                          <ng-container *ngTemplateOutlet="cifras; context: { $implicit: dir.totales }" />
+                        </button>
+                      </div>
+
+                      @if (abierto('dir-' + dir.id)) {
+                        <ul class="est-rama" role="group">
+                          @for (depto of dir.departamentos; track depto.id) {
+                            <li role="treeitem">
+                              <ng-container *ngTemplateOutlet="hoja; context: { $implicit: depto, ruta: [dep.nombre, dir.nombre] }" />
+                            </li>
+                          }
+                        </ul>
+                      }
+                    </li>
+                  }
+                  @for (depto of dep.departamentosDirectos; track depto.id) {
+                    <li role="treeitem">
+                      <ng-container *ngTemplateOutlet="hoja; context: { $implicit: depto, ruta: [dep.nombre] }" />
+                    </li>
+                  }
+                </ul>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <!-- ============ PANEL DE DETALLE ============ -->
+    @if (seleccion(); as s) {
+      <aside class="est-tarjeta est-panel" aria-live="polite">
+        <div class="est-panel-cab">
+          <span class="est-ico grande"><i class="bi {{ iconoNivel(s.nivel) }}"></i></span>
+          <div class="est-panel-tit">
+            <span class="est-sobre">{{ etiquetaNivel(s.nivel) }}</span>
+            <h2>{{ s.nodo.nombre }}</h2>
+            @if (s.ruta.length) { <p>{{ s.ruta.join(' › ') }}</p> }
+          </div>
+          <button type="button" class="est-cerrar" (click)="cerrarDetalle()" aria-label="Cerrar detalle"><i class="bi bi-x-lg"></i></button>
+        </div>
+
+        <div class="est-totales">
+          <div><strong>{{ s.nodo.totales.series }}</strong><span>Series</span></div>
+          <div><strong>{{ s.nodo.totales.subseries }}</strong><span>Subseries</span></div>
+          <div><strong>{{ s.nodo.totales.expedientesAbiertos }}</strong><span>Exp. abiertos</span></div>
+          <div><strong>{{ s.nodo.totales.expedientesCerrados }}</strong><span>Exp. cerrados</span></div>
+          <div><strong>{{ s.nodo.totales.responsables }}</strong><span>Responsables</span></div>
+          <div><strong>{{ s.nodo.totales.transferencias }}</strong><span>Transferencias</span></div>
+          <div><strong>{{ s.nodo.totales.consultas }}</strong><span>Consultas</span></div>
+        </div>
+
+        @if (s.nivel !== 'departamento') {
+          @if (subfondos().length) {
+            <h3>Subfondo</h3>
+            <ul class="est-lista">
+              @for (sf of subfondos(); track sf.id) {
+                <li><span class="est-codigo">{{ sf.codigo }}</span><span class="est-lista-tx">{{ sf.nombre }}</span></li>
+              }
+            </ul>
+          }
+          <h3>Unidades que dependen de ella <span class="est-cuenta">{{ hijos().length }}</span></h3>
+          @if (!hijos().length) {
+            <p class="est-vacio">No tiene unidades registradas.</p>
+          } @else {
+            <ul class="est-lista">
+              @for (h of hijos(); track h.nivel + h.nodo.id) {
+                <li>
+                  <button type="button" class="est-lista-btn" (click)="abrirHijo(h.nivel, h.nodo)">
+                    <i class="bi {{ iconoNivel(h.nivel) }}"></i>
+                    <span class="est-lista-tx">{{ h.nodo.nombre }}</span>
+                    <span class="est-lista-n">{{ expedientes(h.nodo.totales) }} exp.</span>
+                    <i class="bi bi-chevron-right"></i>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        } @else if (cargandoDetalle()) {
+          <div class="est-estado"><span class="spinner-border spinner-border-sm"></span> Cargando el detalle…</div>
+        } @else if (errorDetalle()) {
+          <div class="est-estado">
+            <i class="bi bi-exclamation-triangle"></i>
+            <strong>No se pudo cargar el detalle</strong>
+            <button type="button" class="est-btn" (click)="seleccionar(s.nivel, s.nodo, s.ruta)">Reintentar</button>
+          </div>
+        } @else if (detalle(); as d) {
+
+          <h3>Responsables de archivo <span class="est-cuenta">{{ d.responsables.length }}</span></h3>
+          @if (!d.responsables.length) {
+            <p class="est-vacio">Sin responsable asignado.</p>
+          } @else {
+            <ul class="est-lista">
+              @for (r of d.responsables; track r.id) {
+                <li>
+                  <i class="bi bi-person"></i>
+                  <span class="est-lista-tx">{{ r.nombre }}
+                    <small>{{ r.rfc }}@if (r.email) { · {{ r.email }} }@if (r.ext) { · ext. {{ r.ext }} }</small>
+                  </span>
+                  @if (!r.activo) { <span class="est-tag">Inactivo</span> }
+                </li>
+              }
+            </ul>
+          }
+
+          <h3>Secciones <span class="est-cuenta">{{ d.secciones.length }}</span></h3>
+          @if (!d.secciones.length) {
+            <p class="est-vacio">Sin secciones asignadas.</p>
+          } @else {
+            <ul class="est-lista">
+              @for (sec of d.secciones; track sec.id) {
+                <li><span class="est-codigo">{{ sec.codigo }}</span><span class="est-lista-tx">{{ sec.nombre }}</span></li>
+              }
+            </ul>
+          }
+
+          <h3>Series y subseries <span class="est-cuenta">{{ d.series.length }}</span></h3>
+          @if (!d.series.length) {
+            <p class="est-vacio">Sin series asignadas.</p>
+          } @else {
+            <ul class="est-series">
+              @for (serie of d.series; track serie.id) {
+                <li>
+                  <div class="est-serie">
+                    <span class="est-codigo">{{ serie.codigo }}</span>
+                    <span class="est-lista-tx">{{ serie.nombre }}
+                      @if (!serie.propia) { <small>Serie de otro departamento</small> }
+                    </span>
+                    @if (serie.propia) {
+                      <span class="est-lista-n" title="Expedientes directamente en la serie">
+                        {{ serie.expedientes.abiertos + serie.expedientes.cerrados }} exp.
+                      </span>
+                    }
+                  </div>
+                  @if (serie.subseries.length) {
+                    <ul>
+                      @for (ss of serie.subseries; track ss.id) {
+                        <li class="est-serie">
+                          <span class="est-codigo">{{ ss.codigo }}</span>
+                          <span class="est-lista-tx">{{ ss.nombre }}</span>
+                          <span class="est-lista-n">{{ ss.expedientes.abiertos + ss.expedientes.cerrados }} exp.</span>
+                        </li>
+                      }
+                    </ul>
+                  }
+                </li>
+              }
+            </ul>
+          }
+
+          <h3>Expedientes <span class="est-cuenta">{{ d.expedientes.abiertos + d.expedientes.cerrados }}</span></h3>
+          @if (!d.expedientes.recientes.length) {
+            <p class="est-vacio">Sin expedientes.</p>
+          } @else {
+            <ul class="est-lista">
+              @for (e of d.expedientes.recientes; track e.id) {
+                <li>
+                  <a class="est-lista-btn" [routerLink]="['/tramite/expediente', e.id]">
+                    <i class="bi" [class.bi-folder2-open]="!e.cerrado" [class.bi-lock]="e.cerrado"></i>
+                    <span class="est-lista-tx">{{ e.nombre || 'Expediente sin nombre' }}
+                      <small>{{ e.anio }}@if (e.clasificacion) { · {{ e.clasificacion }} }</small>
+                    </span>
+                    <span class="est-estado-exp" [class.cerrado]="e.cerrado">{{ e.cerrado ? 'Cerrado' : 'Abierto' }}</span>
+                  </a>
+                </li>
+              }
+            </ul>
+            @if (d.expedientes.abiertos + d.expedientes.cerrados > d.expedientes.recientes.length) {
+              <p class="est-vacio">Se muestran los {{ d.expedientes.recientes.length }} más recientes.</p>
+            }
+          }
+
+          @if (d.transferencias.length) {
+            <h3>Solicitudes de transferencia <span class="est-cuenta">{{ d.transferencias.length }}</span></h3>
+            <ul class="est-lista">
+              @for (t of d.transferencias; track t.id) {
+                <li>
+                  <i class="bi bi-send"></i>
+                  <span class="est-lista-tx">Solicitud #{{ t.id }}
+                    <small>{{ t.fecha | date: 'dd/MM/yyyy' }} · {{ t.solicita }}</small>
+                  </span>
+                  <span class="est-tag">{{ t.estado }}</span>
+                </li>
+              }
+            </ul>
+          }
+
+          @if (d.consultas.length) {
+            <h3>Solicitudes de consulta <span class="est-cuenta">{{ d.consultas.length }}</span></h3>
+            <ul class="est-lista">
+              @for (c of d.consultas; track c.id) {
+                <li>
+                  <i class="bi bi-search"></i>
+                  <span class="est-lista-tx">Solicitud #{{ c.id }}
+                    <small>{{ c.fecha | date: 'dd/MM/yyyy' }} · {{ c.solicita }}</small>
+                  </span>
+                  <span class="est-tag">{{ c.estado }}</span>
+                </li>
+              }
+            </ul>
+          }
+        }
+      </aside>
+    }
+  </div>
+}
+
+<!-- Hoja del árbol: un departamento -->
+<ng-template #hoja let-depto let-ruta="ruta">
+  <div class="est-fila n3" [class.sel]="esSeleccion('departamento', depto.id)">
+    <span class="est-chev" aria-hidden="true"></span>
+    <button type="button" class="est-nodo" (click)="seleccionar('departamento', depto, ruta)">
+      <span class="est-ico"><i class="bi bi-folder2"></i></span>
+      <span class="est-nombre">{{ depto.nombre }}
+        @if (!depto.activo) { <span class="est-tag">Inactivo</span> }
+      </span>
+      <ng-container *ngTemplateOutlet="cifras; context: { $implicit: depto.totales }" />
+    </button>
+  </div>
+</ng-template>
+
+<!-- Cifras de una fila: series y expedientes -->
+<ng-template #cifras let-t>
+  @if (tieneArchivo(t)) {
+    <span class="est-cifras">
+      <span title="Series"><i class="bi bi-collection"></i>{{ t.series }}</span>
+      <span title="Expedientes"><i class="bi bi-folder"></i>{{ expedientes(t) }}</span>
+    </span>
+  } @else {
+    <span class="est-cifras vacio">Sin archivo</span>
+  }
+</ng-template>

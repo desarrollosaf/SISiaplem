@@ -19,7 +19,7 @@ import { SolicitudTransferenciaModel } from '../models/solicitud-transferencia.m
 import { SUsuario } from '../models/s-usuario.model';
 import { TDepartamento } from '../models/t-departamento.model';
 import { TDependencia } from '../models/t-dependencia.model';
-import { HEADER_LOGO_BASE64, capitalizar } from '../common/pdf-utils';
+import { HEADER_LOGO_BASE64, capitalizar, formatoDDMMAAAA } from '../common/pdf-utils';
 import { TipoDocs } from 'src/models/tipo_docs';
 import { TipoDocSerieModel } from 'src/models/tipo-doc-serie.model';
 import moment from 'moment';
@@ -655,47 +655,187 @@ export class GuiaService {
   }
 
   // GuiaController.getIndexExpF() / getIndexExpE() — índices en PDF
+  // Formato institucional: logos y título en cada página, datos del expediente con su
+  // dependencia y unidad administrativa, y los documentos en tabla numerada.
   async getIndicePdf(
     id: number,
     tipo: 'fisico' | 'electronico',
   ): Promise<Buffer> {
     const detalle = await this.getExpedienteDetalle(id);
-    const titulo =
-      tipo === 'fisico'
-        ? `Índice expediente físico ${detalle.expediente.nombre_ex} ${detalle.expediente.anio}`
-        : `Índice expediente electrónico ${detalle.expediente.nombre_ex} ${detalle.expediente.anio}`;
+    const exp = detalle.expediente;
 
-    const items =
-      tipo === 'fisico'
-        ? detalle.fisicos.map(
-            (f) => `${f.get('folio')} — ${f.get('titulo_doc') ?? ''}`,
-          )
-        : [
-            ...detalle.digitales.map(
-              (d) => `${d.folio} — ${d.titulo_doc ?? ''}`,
-            ),
-            ...detalle.registrosDocs.map((d) => {
-              const folio = d.get('folio') ? `Folio: ${d.get('folio')}, ` : '';
-              const tipoNombre = (d as any).tipo?.tipo_doc ?? '';
-              const activo = d.get('status') ? 'Activo' : 'Cancelado';
-              return `${folio}Documento: ${d.get('path_doc') ?? ''}, Tipo documento: ${tipoNombre}, Estatus: ${activo}`;
-            }),
-          ];
+    // La unidad administrativa es la de la subserie y, si no tiene, la de la serie.
+    const [serie, subserie] = await Promise.all([
+      exp.id_serie ? this.serieModel.findByPk(exp.id_serie, { attributes: ['departamento_id'] }) : null,
+      exp.id_subserie ? this.subSerieModel.findByPk(exp.id_subserie, { attributes: ['id_Departamento'] }) : null,
+    ]);
+    const idDepto = subserie?.id_Departamento ?? serie?.departamento_id ?? null;
+    const depto = idDepto ? await this.departamentoModel.findByPk(idDepto) : null;
+    const dependencia = depto?.id_Dependencia
+      ? await this.dependenciaModel.findByPk(depto.id_Dependencia)
+      : null;
+
+    const texto = (v: unknown) => (v == null ? '' : String(v).trim());
+    const nombreArchivo = (ruta: unknown) => texto(ruta).split('/').pop() ?? '';
+    // Título y descripción en renglones aparte; si son iguales, se escribe una sola vez.
+    const tituloYDescripcion = (t: unknown, d: unknown) =>
+      [...new Set([texto(t), texto(d)].filter(Boolean))].join('\n');
+    const responsable = detalle.responsable
+      ? capitalizar(
+          `${detalle.responsable.Nombre} ${detalle.responsable.A_Paterno ?? ''} ${detalle.responsable.A_Materno ?? ''}`
+            .replace(/\s+/g, ' ')
+            .trim(),
+        )
+      : '';
+
+    const filasInfo: [string, string][] = [
+      ['Dependencia', dependencia ? capitalizar(texto(dependencia.nombre_completo || dependencia.Nombre)) : ''],
+      ['Unidad administrativa', depto ? capitalizar(texto(depto.nombre_completo || depto.Nombre)) : ''],
+      ['Serie', [exp.serie_codigo, exp.serie_nombre].filter(Boolean).join('  ')],
+      ['Subserie', [exp.subserie_codigo, exp.subserie_nombre].filter(Boolean).join('  ')],
+      ['Expediente', texto(exp.nombre_ex)],
+      ['Año', texto(exp.anio)],
+      ['Responsable del expediente', responsable],
+      ['Fecha de cierre', formatoDDMMAAAA(exp.fecha_cierre_exp)],
+    ];
+
+    // Área útil: carta vertical (612pt) con márgenes de 40pt = 532pt.
+    // pdfmake suma 9pt por columna (relleno + borde) al ancho declarado.
+    let encabezados: string[];
+    let anchos: (number | string)[];
+    let filas: string[][];
+    if (tipo === 'fisico') {
+      encabezados = ['No.', 'Folio', 'Fecha', 'Tipo de documento', 'Título y descripción', 'Fojas'];
+      anchos = [22, 60, 50, 90, '*', 30];
+      filas = detalle.fisicos.map((f, i) => [
+        String(i + 1),
+        texto(f.get('folio')),
+        formatoDDMMAAAA(f.get('fecha_documento') as Date | null),
+        texto((f as any).tipo?.tipo_doc),
+        tituloYDescripcion(f.get('titulo_doc'), f.get('descripcion_doc')),
+        texto(f.get('fojas')),
+      ]);
+    } else {
+      encabezados = ['No.', 'Folio', 'Tipo de documento', 'Título', 'Archivo'];
+      anchos = [22, 60, 100, '*', 150];
+      const digitales = detalle.digitales.flatMap((d) => {
+        const docs = (d.docs ?? []) as any[];
+        const base = [texto(d.folio), tituloYDescripcion(d.titulo_doc, d.descripcion_doc)];
+        // Un registro puede traer varios archivos: cada uno ocupa su renglón.
+        return docs.length
+          ? docs.map((doc) => [base[0], texto(doc.tipo?.tipo_doc), base[1], nombreArchivo(doc.path)])
+          : [[base[0], '', base[1], nombreArchivo(d.path)]];
+      });
+      const sueltos = detalle.registrosDocs.map((d) => [
+        texto(d.get('folio')),
+        texto((d as any).tipo?.tipo_doc),
+        texto(d.get('titulo_doc')),
+        nombreArchivo(d.get('path_doc')),
+      ]);
+      filas = [...digitales, ...sueltos].map((f, i) => [String(i + 1), ...f]);
+    }
+
+    const celdaEncabezado = (t: string) => ({
+      text: t,
+      bold: true,
+      fontSize: 8,
+      alignment: 'center',
+      fillColor: '#d9d9d9',
+    });
+    const cuerpo = filas.length
+      ? filas.map((fila) =>
+          fila.map((celda, col) => ({
+            text: celda,
+            fontSize: 8,
+            alignment: col === 0 || (tipo === 'fisico' && (col === 2 || col === 5)) ? 'center' : 'left',
+          })),
+        )
+      : [
+          [
+            {
+              text: 'Sin documentos registrados.',
+              italics: true,
+              fontSize: 9,
+              alignment: 'center',
+              colSpan: encabezados.length,
+              margin: [0, 8, 0, 8],
+            },
+            ...encabezados.slice(1).map(() => ({})),
+          ],
+        ];
+
+    const tituloDoc =
+      tipo === 'fisico' ? 'ÍNDICE DE EXPEDIENTE FÍSICO' : 'ÍNDICE DE EXPEDIENTE ELECTRÓNICO';
+    const generado = formatoDDMMAAAA(new Date());
 
     const docDefinition = {
+      pageSize: 'LETTER',
+      pageOrientation: 'portrait',
+      // El margen superior deja lugar al encabezado con logos, que se repite en cada página.
+      pageMargins: [40, 96, 40, 46],
+      info: { title: `${tituloDoc} - ${texto(exp.nombre_ex)} ${texto(exp.anio)}`.trim() },
+      header: () =>
+        HEADER_LOGO_BASE64
+          ? { image: HEADER_LOGO_BASE64, width: 330, height: 54, alignment: 'center', margin: [0, 24, 0, 0] }
+          : {
+              text: 'Poder Legislativo del Estado de México\nSecretaría de Administración y Finanzas',
+              alignment: 'center',
+              bold: true,
+              fontSize: 10,
+              margin: [0, 34, 0, 0],
+            },
+      footer: (pagina: number, total: number) => ({
+        columns: [
+          { text: `Generado el ${generado}`, fontSize: 7, color: '#555555' },
+          { text: `Página ${pagina} de ${total}`, fontSize: 7, color: '#555555', alignment: 'right' },
+        ],
+        margin: [40, 18, 40, 0],
+      }),
       content: [
-        { text: titulo, style: 'header' },
-        items.length
-          ? { ul: items }
-          : { text: 'Sin documentos registrados.', italics: true },
-      ],
-      styles: {
-        header: {
-          fontSize: 14,
-          bold: true,
-          margin: [0, 0, 0, 12] as [number, number, number, number],
+        {
+          table: {
+            widths: ['*'],
+            body: [[{ text: tituloDoc, bold: true, fontSize: 12, alignment: 'center', fillColor: '#a5a5a5' }]],
+          },
+          margin: [0, 0, 0, 10],
         },
-      },
+        {
+          table: {
+            widths: [140, '*'],
+            body: filasInfo
+              .filter(([, valor]) => valor)
+              .map(([etiqueta, valor]) => [
+                { text: etiqueta, bold: true, fontSize: 9, fillColor: '#f2f2f2' },
+                { text: valor, fontSize: 9 },
+              ]),
+          },
+          margin: [0, 0, 0, 14],
+        },
+        {
+          table: {
+            // El encabezado de la tabla se repite al saltar de página.
+            headerRows: 1,
+            dontBreakRows: true,
+            widths: anchos,
+            body: [encabezados.map(celdaEncabezado), ...cuerpo],
+          },
+          layout: {
+            hLineWidth: () => 0.5,
+            vLineWidth: () => 0.5,
+            hLineColor: () => '#808080',
+            vLineColor: () => '#808080',
+            paddingTop: () => 4,
+            paddingBottom: () => 4,
+          },
+        },
+        {
+          text: `Total de documentos: ${filas.length}`,
+          bold: true,
+          fontSize: 9,
+          alignment: 'right',
+          margin: [0, 8, 0, 0],
+        },
+      ],
       defaultStyle: { font: 'Roboto' },
     };
 

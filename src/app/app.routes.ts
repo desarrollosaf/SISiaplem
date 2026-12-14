@@ -86,6 +86,7 @@ export const routes: Routes = [
       { path: 'historico/conservacion',   loadComponent: () => import('./pages/placeholder/placeholder').then(m => m.PlaceholderComponent), data: PH('Conservación y Restauración', 'Archivo Histórico') },
 
       /* ── Administración ── */
+      { path: 'admin/estructura', canActivate: [adminGuard], loadComponent: () => import('./pages/admin-estructura/admin-estructura').then(m => m.AdminEstructuraComponent) },
       { path: 'admin/avisos', loadComponent: () => import('./pages/admin-avisos/admin-avisos').then(m => m.AdminAvisosComponent) },
       { path: 'admin/instrumentos/cgca', loadComponent: () => import('./pages/cgca-subfondo/cgca-subfondo').then(m => m.CgcaSubfondoComponent) },
       { path: 'admin/responsables/directorio', loadComponent: () => import('./pages/responsables/responsables').then(m => m.ResponsablesComponent) },
@@ -108,6 +109,7 @@ export const routes: Routes = [
       { path: 'tickets/admin', canActivate: [adminGuard], loadComponent: () => import('./pages/tickets/admin/admin').then(m => m.TicketsAdminComponent) },
       { path: 'tickets/detalle/:id', loadComponent: () => import('./pages/tickets/detalle/detalle').then(m => m.TicketDetalleComponent) },
       { path: 'reportes', loadComponent: () => import('./pages/placeholder/placeholder').then(m => m.PlaceholderComponent), data: PH('Reportes y Estadísticas', 'Herramientas') },
+      { path: 'manual', loadComponent: () => import('./pages/placeholder/placeholder').then(m => m.PlaceholderComponent), data: PH('Manual de usuario', 'Herramientas') },
       { path: 'ayuda',    loadComponent: () => import('./pages/placeholder/placeholder').then(m => m.PlaceholderComponent), data: PH('Ayuda y Soporte', 'Herramientas') },
     ]
   },

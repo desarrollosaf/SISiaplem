@@ -57,3 +57,28 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## Entorno local con Docker
+
+```bash
+cp backend/.env.example backend/.env   # y captura JWT_SECRET y DEV_ADMIN_PASSWORD
+docker compose up -d
+```
+
+| Servicio | URL |
+| --- | --- |
+| Frontend (Angular) | http://localhost:4240 |
+| Backend (NestJS) | http://localhost:3050/api |
+
+La base de datos es la que indique `backend/.env`. Por defecto apunta al MariaDB de esta máquina
+(contenedor `mysql-bd`, puerto 3307) con las bases `adminplem_documentacion` y `adminplem_saf`;
+captura la contraseña en `DB_PASS`, `SAF_DB_PASS` y `SAF_PASS`.
+
+Si no tienes esas bases, hay una de pruebas con datos inventados:
+`docker compose --profile bd-prueba up -d`, y en `backend/.env` usa `DB_HOST=db`, puerto 3306,
+contraseña `siaplem_local`, bases `siaplem` / `adminplem_saf` y `DEV_DB_SETUP=true` (crea tablas,
+aplica migraciones y un administrador con `DEV_ADMIN_RFC` / `DEV_ADMIN_PASSWORD`).
+
+El front llama a `/seaplem/backend/...` igual que en producción; en desarrollo `proxy.conf.js`
+reenvía esas peticiones al backend.
+

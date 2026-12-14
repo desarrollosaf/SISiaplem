@@ -21,6 +21,7 @@ import { TransferenciasModule } from './transferencias/transferencias.module';
 import { ConsultasModule } from './consultas/consultas.module';
 import { ConcentracionModule } from './concentracion/concentracion.module';
 import { TicketsModule } from './tickets/tickets.module';
+import { EstructuraModule } from './estructura/estructura.module';
 
 @Module({
   imports: [
@@ -71,6 +72,7 @@ import { TicketsModule } from './tickets/tickets.module';
     ConsultasModule,
     ConcentracionModule,
     TicketsModule,
+    EstructuraModule,
   ],
   controllers: [AppController],
   providers: [AppService],

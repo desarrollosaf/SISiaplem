@@ -7,10 +7,8 @@ import { AppModule } from '../app.module';
 
 const MIGRATIONS_DIR = join(__dirname, 'migrations');
 
-async function run() {
-  const app = await NestFactory.createApplicationContext(AppModule);
-  const sequelize = app.get<Sequelize>(getConnectionToken());
-
+/** Aplica las migraciones pendientes sobre la conexión principal. */
+export async function aplicarMigraciones(sequelize: Sequelize) {
   await sequelize.query(`
     CREATE TABLE IF NOT EXISTS nest_migrations (
       id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -50,8 +48,14 @@ async function run() {
     );
     console.log(`✅ ${archivo} aplicada.`);
   }
+}
 
+async function run() {
+  const app = await NestFactory.createApplicationContext(AppModule);
+  await aplicarMigraciones(app.get<Sequelize>(getConnectionToken()));
   await app.close();
 }
 
-run().catch((e) => { console.error(e); process.exit(1); });
+if (require.main === module) {
+  run().catch((e) => { console.error(e); process.exit(1); });
+}

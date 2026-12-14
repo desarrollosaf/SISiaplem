@@ -21,6 +21,7 @@
     "db:models": "sequelize-auto -h $DB_HOST -d $DB_NAME -u $DB_USER -x $DB_PASS -p $DB_PORT -e mysql -l ts -o src/models --cm p --noAlias",
     "db:seed": "ts-node -r tsconfig-paths/register src/database/seeds/roles.seed.ts",
     "db:migrate": "ts-node -r tsconfig-paths/register src/database/migrate.ts",
+    "db:dev": "ts-node -r tsconfig-paths/register src/database/dev-setup.ts",
     "db:migration:all": "ts-node -r tsconfig-paths/register src/database/migrate.ts"
   },
   "dependencies": {
