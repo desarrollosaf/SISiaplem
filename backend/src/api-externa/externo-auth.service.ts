@@ -1,4 +1,9 @@
-import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import {
+  HttpException,
+  Injectable,
+  Logger,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { createHash, createHmac, timingSafeEqual } from 'crypto';
@@ -10,9 +15,30 @@ const AUDIENCIA = 'api-externa';
 
 const hash = (texto: string) => createHash('sha256').update(texto).digest();
 
+export type SolicitudToken = {
+  grant_type?: unknown;
+  client_id?: unknown;
+  client_secret?: unknown;
+};
+
+/** Formato de error que esperan las librerías de OAuth 2.0. */
+const errorOAuth = (status: number, error: string, descripcion: string) =>
+  new HttpException({ error, error_description: descripcion }, status);
+
+function leerBasic(
+  autorizacion?: string,
+): { id: string; secreto: string } | null {
+  const codificado = /^Basic +(\S+)$/i.exec(autorizacion ?? '')?.[1];
+  if (!codificado) return null;
+  const [id, ...resto] = Buffer.from(codificado, 'base64')
+    .toString('utf8')
+    .split(':');
+  return { id, secreto: resto.join(':') };
+}
+
 /**
  * Cuentas de otros sistemas. Van en API_EXTERNA_USUARIOS con el formato
- * `usuario:contraseña,otro:contraseña`; si no hay ninguna, no entra nadie.
+ * `client_id:client_secret,otro:secreto`; si no hay ninguna, no entra nadie.
  */
 @Injectable()
 export class ExternoAuthService {
@@ -38,7 +64,7 @@ export class ExternoAuthService {
       const password = entrada.slice(separador + 1).trim();
       if (!usuario || password.length < LARGO_MINIMO) {
         this.logger.warn(
-          `Se ignoró una cuenta de API_EXTERNA_USUARIOS: debe ser usuario:contraseña, con al menos ${LARGO_MINIMO} caracteres de contraseña.`,
+          `Se ignoró una cuenta de API_EXTERNA_USUARIOS: debe ser client_id:client_secret, con un secreto de al menos ${LARGO_MINIMO} caracteres.`,
         );
         continue;
       }
@@ -46,20 +72,39 @@ export class ExternoAuthService {
     }
   }
 
-  login(usuario: unknown, password: unknown) {
-    const esperado =
-      typeof usuario === 'string' ? this.cuentas.get(usuario) : undefined;
+  /** Las credenciales pueden venir en el formulario o en `Authorization: Basic`, como permite el estándar. */
+  emitirToken(solicitud: SolicitudToken, autorizacion?: string) {
+    if (!solicitud.grant_type) {
+      throw errorOAuth(400, 'invalid_request', 'Falta grant_type.');
+    }
+    if (solicitud.grant_type !== 'client_credentials') {
+      throw errorOAuth(
+        400,
+        'unsupported_grant_type',
+        'Solo se admite client_credentials.',
+      );
+    }
+
+    const { id, secreto } = leerBasic(autorizacion) ?? {
+      id: solicitud.client_id,
+      secreto: solicitud.client_secret,
+    };
+    const esperado = typeof id === 'string' ? this.cuentas.get(id) : undefined;
     const valido =
       !!esperado &&
-      typeof password === 'string' &&
-      timingSafeEqual(esperado, hash(password));
+      typeof secreto === 'string' &&
+      timingSafeEqual(esperado, hash(secreto));
     if (!valido) {
       this.logger.warn('Intento de acceso rechazado.');
-      throw new UnauthorizedException('Usuario o contraseña incorrectos.');
+      throw errorOAuth(
+        401,
+        'invalid_client',
+        'client_id o client_secret incorrectos.',
+      );
     }
     return {
       access_token: this.jwt.sign(
-        { sub: usuario },
+        { sub: id },
         {
           secret: this.secreto,
           audience: AUDIENCIA,
@@ -84,7 +129,7 @@ export class ExternoAuthService {
     }
     if (!usuario || !this.cuentas.has(usuario)) {
       throw new UnauthorizedException(
-        'Token inválido o vencido. Inicia sesión de nuevo.',
+        'Token inválido o vencido. Solicita uno nuevo.',
       );
     }
     return usuario;

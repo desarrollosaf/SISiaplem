@@ -5,44 +5,57 @@ con sus plazos de conservación, destino final, valores y tipos documentales. Es
 
 ## Cómo conectarse
 
-`{BASE}` es la dirección del servidor, que se entrega junto con el usuario y la contraseña.
-En desarrollo local es `http://localhost:3050`.
+La API usa OAuth 2.0 con el flujo *client credentials*. No hay que instalar nada: basta con poder
+hacer peticiones HTTP. Si tu plataforma ya tiene una librería de OAuth 2.0, también funciona.
 
-**1. Pedir un token.** Dura una hora.
+| Dato | Valor |
+| --- | --- |
+| Dirección del token | `{BASE}/api/externo/oauth/token` |
+| `grant_type` | `client_credentials` |
+| `client_id` y `client_secret` | Se entregan por separado |
+| `scope` | No se usa |
 
-```
-POST {BASE}/api/externo/login
-Content-Type: application/json
+`{BASE}` es la dirección del servidor, que se entrega junto con las credenciales. En desarrollo local
+es `http://localhost:3050`.
 
-{ "usuario": "osfem", "password": "<contraseña>" }
+**1. Pedir un token.** Dura una hora; se puede reutilizar durante ese tiempo.
+
+```bash
+curl -X POST "$BASE/api/externo/oauth/token" \
+  -d grant_type=client_credentials \
+  -d client_id=osfem \
+  -d client_secret="$SECRETO"
 ```
 
 ```json
 { "access_token": "eyJhbGciOi...", "token_type": "Bearer", "expires_in": 3600 }
 ```
 
+Los datos van como formulario (`application/x-www-form-urlencoded`). El `client_id` y el
+`client_secret` también pueden enviarse en la cabecera `Authorization: Basic`.
+
 **2. Consultar con el token.**
 
-```
-GET {BASE}/api/externo/osfem
-Authorization: Bearer <access_token>
+```bash
+curl -H "Authorization: Bearer $TOKEN" "$BASE/api/externo/osfem"
 ```
 
 Cuando el token vence, la consulta responde 401: pide otro y repite la consulta.
 
-| Código | Significado |
-| --- | --- |
-| 200 | Correcto, respuesta en JSON (UTF-8) |
-| 401 | En el login, usuario o contraseña incorrectos. En la consulta, falta el token o ya venció |
-| 404 | El subfondo del OSFEM no está registrado |
+| Petición | Código | Significado |
+| --- | --- | --- |
+| Token | 400 | `invalid_request` o `unsupported_grant_type`: revisa `grant_type` |
+| Token | 401 | `invalid_client`: `client_id` o `client_secret` incorrectos |
+| Consulta | 401 | Falta el token o ya venció |
+| Consulta | 404 | El subfondo del OSFEM no está registrado |
 
 Las llamadas deben hacerse desde un servidor, no desde el navegador, y en producción siempre por HTTPS.
 
 ### Probar con Postman
 
 1. Importa `SEAPLEM-OSFEM.postman_collection.json`, que está junto a este documento.
-2. En la pestaña *Variables* de la colección, llena `base`, `usuario` y `password`.
-3. Ejecuta **1. Iniciar sesión** y después **2. Cuadro del OSFEM**. El token se guarda solo.
+2. En la pestaña *Variables* de la colección, llena `base`, `client_id` y `client_secret`.
+3. Ejecuta **1. Pedir token** y después **2. Cuadro del OSFEM**. El token se guarda solo.
 
 ## Respuesta
 
@@ -93,10 +106,10 @@ Las llamadas deben hacerse desde un servidor, no desde el navegador, y en produc
 
 ## Cuentas (para quien administra SEAPLEM)
 
-1. Genera una contraseña por cada sistema: `openssl rand -hex 24`
-2. Agrégala en `backend/.env` como `API_EXTERNA_USUARIOS=osfem:CONTRASEÑA`. Para varios sistemas, sepáralos con coma.
-   La contraseña debe tener al menos 32 caracteres y no puede llevar comas.
-3. Recrea el contenedor para que la tome: `docker compose up -d --force-recreate backend`
+1. Genera un `client_secret` por cada sistema: `openssl rand -hex 24`
+2. Agrégalo en `backend/.env` como `API_EXTERNA_USUARIOS=osfem:SECRETO` (es decir, `client_id:client_secret`). Para varios sistemas, sepáralos con coma.
+   El secreto debe tener al menos 32 caracteres y no puede llevar comas.
+3. Recrea el contenedor para que lo tome: `docker compose up -d --force-recreate backend`
 
 Para quitar el acceso a un sistema, borra su cuenta y repite el paso 3. Los tokens que tenga dejan de servir.
 

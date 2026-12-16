@@ -1,4 +1,4 @@
-import { Logger, UnauthorizedException } from '@nestjs/common';
+import { HttpException, Logger, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { ExternoAuthService } from './externo-auth.service';
@@ -14,6 +14,28 @@ const crear = (cuentas?: string) =>
     jwt,
   );
 
+const pedir = (
+  auth: ExternoAuthService,
+  client_id: unknown,
+  client_secret: unknown,
+) =>
+  auth.emitirToken({
+    grant_type: 'client_credentials',
+    client_id,
+    client_secret,
+  });
+
+const error = (accion: () => unknown) => {
+  try {
+    accion();
+  } catch (e) {
+    const http = e as HttpException;
+    return [http.getStatus(), (http.getResponse() as { error: string }).error];
+  }
+  return 'sin error';
+};
+const CLIENTE_INVALIDO = [401, 'invalid_client'];
+
 describe('ExternoAuthService', () => {
   beforeAll(() => {
     Logger.overrideLogger(false);
@@ -24,10 +46,10 @@ describe('ExternoAuthService', () => {
 
   it('entrega un token que después se reconoce', () => {
     const auth = crear(`osfem:${CLAVE}, otro:${OTRA}`);
-    expect(auth.verificar(auth.login('osfem', CLAVE).access_token)).toBe(
+    expect(auth.verificar(pedir(auth, 'osfem', CLAVE).access_token)).toBe(
       'osfem',
     );
-    expect(auth.verificar(auth.login('otro', OTRA).access_token)).toBe('otro');
+    expect(auth.verificar(pedir(auth, 'otro', OTRA).access_token)).toBe('otro');
   });
 
   it.each([
@@ -37,9 +59,9 @@ describe('ExternoAuthService', () => {
     [undefined, undefined],
     [{ a: 1 }, [CLAVE]],
   ])('rechaza el acceso con %p / %p', (usuario, password) => {
-    expect(() => crear(`osfem:${CLAVE}`).login(usuario, password)).toThrow(
-      UnauthorizedException,
-    );
+    expect(
+      error(() => pedir(crear(`osfem:${CLAVE}`), usuario, password)),
+    ).toEqual(CLIENTE_INVALIDO);
   });
 
   it.each([undefined, '', ',', 'osfem:', 'osfem:corta', CLAVE])(
@@ -47,18 +69,47 @@ describe('ExternoAuthService', () => {
     (cuentas) => {
       const auth = crear(cuentas);
       for (const password of ['', 'corta', CLAVE]) {
-        expect(() => auth.login('osfem', password)).toThrow(
-          UnauthorizedException,
+        expect(error(() => pedir(auth, 'osfem', password))).toEqual(
+          CLIENTE_INVALIDO,
         );
-        expect(() => auth.login('', password)).toThrow(UnauthorizedException);
+        expect(error(() => pedir(auth, '', password))).toEqual(
+          CLIENTE_INVALIDO,
+        );
       }
     },
   );
 
+  it('acepta las credenciales en Authorization: Basic', () => {
+    const auth = crear(`osfem:${CLAVE}`);
+    const basic = (texto: string) =>
+      `Basic ${Buffer.from(texto).toString('base64')}`;
+    const solicitud = { grant_type: 'client_credentials' };
+    expect(
+      auth.verificar(
+        auth.emitirToken(solicitud, basic(`osfem:${CLAVE}`)).access_token,
+      ),
+    ).toBe('osfem');
+    expect(
+      error(() => auth.emitirToken(solicitud, basic(`osfem:${OTRA}`))),
+    ).toEqual(CLIENTE_INVALIDO);
+  });
+
+  it('solo admite client_credentials', () => {
+    const auth = crear(`osfem:${CLAVE}`);
+    const cuenta = { client_id: 'osfem', client_secret: CLAVE };
+    expect(error(() => auth.emitirToken(cuenta))).toEqual([
+      400,
+      'invalid_request',
+    ]);
+    expect(
+      error(() => auth.emitirToken({ ...cuenta, grant_type: 'password' })),
+    ).toEqual([400, 'unsupported_grant_type']);
+  });
+
   it('no mezcla sus tokens con los de las sesiones del sistema', () => {
     const auth = crear(`osfem:${CLAVE}`);
     expect(
-      () => void jwt.verify(auth.login('osfem', CLAVE).access_token),
+      () => void jwt.verify(pedir(auth, 'osfem', CLAVE).access_token),
     ).toThrow();
     expect(() =>
       auth.verificar(jwt.sign({ sub: 'osfem' }, { audience: 'api-externa' })),
@@ -67,7 +118,7 @@ describe('ExternoAuthService', () => {
 
   it('rechaza tokens vencidos, ausentes o de cuentas retiradas', () => {
     const auth = crear(`osfem:${CLAVE}`);
-    const token = auth.login('osfem', CLAVE).access_token;
+    const token = pedir(auth, 'osfem', CLAVE).access_token;
     expect(() => auth.verificar(null)).toThrow(UnauthorizedException);
     expect(() => crear(`otro:${OTRA}`).verificar(token)).toThrow(
       UnauthorizedException,
