@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { GuiaService, Serie } from '../../services/guia.service';
 import { ResponsablesService, ResponsableItem } from '../../services/responsables.service';
 import { AuthService } from '../../services/auth.service';
+import { ArchivosService } from '../../services/archivos.service';
 import { SearchableSelectComponent, SearchableOption } from '../../components/searchable-select/searchable-select';
 
 @Component({
@@ -66,7 +67,7 @@ import { SearchableSelectComponent, SearchableOption } from '../../components/se
     .ic-quien small { display: block; margin-top: 8px; color: var(--text-muted); font-size: .78rem; }
     .ic-formatos { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
     .ic-formato { padding: 20px; margin: 0; display: flex; flex-direction: column; overflow: visible; }
-    .ic-icono { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; font-size: 1.3rem; background: #f6e9ef; color: var(--primary); margin-bottom: 12px; }
+    .ic-icono { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; font-size: 1.3rem; background: #f9f1f4; color: var(--primary); margin-bottom: 12px; }
     .ic-formato h2 { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
     .ic-formato p { font-size: .84rem; color: var(--text-muted); margin-bottom: 10px; }
     .ic-formato ul { list-style: none; padding: 0; margin: 0 0 16px; font-size: .82rem; flex: 1; }
@@ -76,6 +77,7 @@ import { SearchableSelectComponent, SearchableOption } from '../../components/se
   `,
 })
 export class InstrumentosConsultaComponent implements OnInit {
+  protected archivos = inject(ArchivosService);
   private guia = inject(GuiaService);
   private responsablesSvc = inject(ResponsablesService);
   private auth = inject(AuthService);
@@ -137,6 +139,6 @@ export class InstrumentosConsultaComponent implements OnInit {
     const rfc = this.rfc();
     if (!rfc) return;
     const url = clave === 'guia' ? this.guia.getGuiaSimpleUrl(rfc) : clave === 'inventario' ? this.guia.getInventarioGeneralUrl(rfc) : this.guia.getRelacionBajaUrl(rfc);
-    window.open(url, '_blank');
+    this.archivos.abrir(url);
   }
 }

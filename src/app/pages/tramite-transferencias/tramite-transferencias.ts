@@ -7,6 +7,7 @@ import {
   SolicitudTransferencia,
 } from '../../services/transferencias.service';
 import { AuthService } from '../../services/auth.service';
+import { ArchivosService } from '../../services/archivos.service';
 
 type Tab = 'nueva' | 'mias';
 
@@ -17,6 +18,7 @@ type Tab = 'nueva' | 'mias';
   styleUrl: './tramite-transferencias.css',
 })
 export class TramiteTransferenciasComponent implements OnInit {
+  protected archivos = inject(ArchivosService);
   private transferenciasSvc = inject(TransferenciasService);
   private auth = inject(AuthService);
 

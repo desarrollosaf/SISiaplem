@@ -23,6 +23,7 @@ import { ConcentracionModule } from './concentracion/concentracion.module';
 import { TicketsModule } from './tickets/tickets.module';
 import { EstructuraModule } from './estructura/estructura.module';
 import { PanelModule } from './panel/panel.module';
+import { ApiExternaModule } from './api-externa/api-externa.module';
 
 @Module({
   imports: [
@@ -75,6 +76,7 @@ import { PanelModule } from './panel/panel.module';
     TicketsModule,
     EstructuraModule,
     PanelModule,
+    ApiExternaModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -9,6 +9,7 @@ import {
 } from '../../services/consultas.service';
 import { GuiaService, ExpedienteDetalle } from '../../services/guia.service';
 import { AuthService } from '../../services/auth.service';
+import { ArchivosService } from '../../services/archivos.service';
 
 type Tab = 'revisar' | 'autorizadas' | 'rechazadas';
 
@@ -19,6 +20,7 @@ type Tab = 'revisar' | 'autorizadas' | 'rechazadas';
   styleUrl: './concentracion-consultas.css',
 })
 export class ConcentracionConsultasComponent implements OnInit {
+  protected archivos = inject(ArchivosService);
   private consultasSvc = inject(ConsultasService);
   private guia = inject(GuiaService);
   protected auth = inject(AuthService);
@@ -208,6 +210,6 @@ export class ConcentracionConsultasComponent implements OnInit {
   }
 
   verIndice(id: number, tipo: 'fisico' | 'electronico') {
-    window.open(this.guia.getIndiceUrl(id, tipo), '_blank');
+    this.archivos.abrir(this.guia.getIndiceUrl(id, tipo));
   }
 }

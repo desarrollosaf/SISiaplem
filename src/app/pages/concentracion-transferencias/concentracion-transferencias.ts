@@ -11,6 +11,7 @@ import {
 } from '../../services/transferencias.service';
 import { GuiaService, ExpedienteDetalle } from '../../services/guia.service';
 import { AuthService } from '../../services/auth.service';
+import { ArchivosService } from '../../services/archivos.service';
 
 type Tab = 'revisar' | 'recibir' | 'recibidas' | 'rechazadas';
 
@@ -21,6 +22,7 @@ type Tab = 'revisar' | 'recibir' | 'recibidas' | 'rechazadas';
   styleUrl: './concentracion-transferencias.css',
 })
 export class ConcentracionTransferenciasComponent implements OnInit {
+  protected archivos = inject(ArchivosService);
   private transferenciasSvc = inject(TransferenciasService);
   private guia = inject(GuiaService);
   protected auth = inject(AuthService);
@@ -250,6 +252,6 @@ export class ConcentracionTransferenciasComponent implements OnInit {
   }
 
   verIndice(id: number, tipo: 'fisico' | 'electronico') {
-    window.open(this.guia.getIndiceUrl(id, tipo), '_blank');
+    this.archivos.abrir(this.guia.getIndiceUrl(id, tipo));
   }
 }

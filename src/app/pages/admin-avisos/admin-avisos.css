@@ -1,7 +1,7 @@
 .page-header h4 { color: var(--primary); }
 
 .pdf-upload-area {
-  border: 2px dashed #dee2e6;
+  border: 2px dashed #e1e1e1;
   border-radius: 8px;
   padding: 1.5rem;
   text-align: center;
@@ -10,5 +10,5 @@
 }
 .pdf-upload-area:hover {
   border-color: var(--primary);
-  background: #fdf5f9;
+  background: #f9f1f4;
 }

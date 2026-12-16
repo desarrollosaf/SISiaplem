@@ -6,6 +6,7 @@ import { forkJoin } from 'rxjs';
 import { ConsultasService, SolicitudConsulta, SolicitudConsultaDetalle } from '../../services/consultas.service';
 import { GuiaService } from '../../services/guia.service';
 import { normaliza } from '../../services/panel.service';
+import { ArchivosService } from '../../services/archivos.service';
 
 type Filtro = 'vigentes' | 'porVencer' | 'vencidos' | 'todos';
 
@@ -23,6 +24,7 @@ const DIAS_AVISO = 7;
   styleUrl: './concentracion-prestamos.css',
 })
 export class ConcentracionPrestamosComponent implements OnInit {
+  protected archivos = inject(ArchivosService);
   private consultas = inject(ConsultasService);
   private guia = inject(GuiaService);
 
@@ -90,6 +92,6 @@ export class ConcentracionPrestamosComponent implements OnInit {
   }
 
   indice(id: number, tipo: 'fisico' | 'electronico') {
-    window.open(this.guia.getIndiceUrl(id, tipo), '_blank');
+    this.archivos.abrir(this.guia.getIndiceUrl(id, tipo));
   }
 }

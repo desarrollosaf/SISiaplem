@@ -103,7 +103,7 @@ const ROLES: Record<string, string> = {
     }
   `,
   styles: `
-    .cf-fila { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f0ebee; font-size: .86rem; }
+    .cf-fila { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #eceef0; font-size: .86rem; }
     .cf-fila:last-child { border-bottom: 0; }
     .cf-fila > div { flex: 1; min-width: 0; }
     .cf-fila small { display: block; color: var(--text-muted); font-size: .76rem; }
@@ -113,7 +113,7 @@ const ROLES: Record<string, string> = {
     a.pg-chip { text-decoration: none; }
     .cf-conteos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .cf-conteos a { display: block; padding: 12px; border-radius: 12px; background: var(--surface-2); text-decoration: none; color: var(--text-muted); font-size: .78rem; }
-    .cf-conteos a:hover { background: #f6e9ef; }
+    .cf-conteos a:hover { background: #f9f1f4; }
     .cf-conteos b { display: block; font-size: 1.3rem; color: var(--text-dark); font-variant-numeric: tabular-nums; }
   `,
 })

@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { SequelizeModule } from '@nestjs/sequelize';
@@ -11,6 +12,8 @@ import { UsersSafs } from '../models/users-safs.model';
 import { SUsuario } from '../models/s-usuario.model';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { JwtAuthGuard } from './jwt-auth.guard';
+import { jwtSecret } from './jwt-secret';
 import { JwtStrategy } from './jwt.strategy';
 
 @Module({
@@ -20,7 +23,7 @@ import { JwtStrategy } from './jwt.strategy';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (cfg: ConfigService) => ({
-        secret: cfg.get<string>('JWT_SECRET', 'siaplem_secret_key'),
+        secret: jwtSecret(cfg),
         signOptions: { expiresIn: '8h' },
       }),
     }),
@@ -28,7 +31,8 @@ import { JwtStrategy } from './jwt.strategy';
     SequelizeModule.forFeature([ModelHasRole, RoleModel, ModelHasPermission, PermissionModel]),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy],
+  // APP_GUARD: todo el backend exige sesión, salvo lo marcado con @Public().
+  providers: [AuthService, JwtStrategy, { provide: APP_GUARD, useClass: JwtAuthGuard }],
   exports: [AuthService, JwtModule],
 })
 export class AuthModule {}

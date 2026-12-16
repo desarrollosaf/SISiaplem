@@ -4,6 +4,7 @@ import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } 
 import { NgClass } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { GuiaService, ExpedienteDetalle, TipoTratamiento, ServidorPublico, addDoc, TipoDocumental } from '../../services/guia.service';
+import { ArchivosService } from '../../services/archivos.service';
 import { SearchableSelectComponent, SearchableOption } from '../../components/searchable-select/searchable-select';
 import { sign } from 'crypto';
 
@@ -14,6 +15,7 @@ import { sign } from 'crypto';
   styleUrl: './tramite-expediente-detalle.css',
 })
 export class TramiteExpedienteDetalleComponent implements OnInit {
+  protected archivos = inject(ArchivosService);
   detalle = signal<ExpedienteDetalle | null>(null);
   cargando = signal(true);
   error = signal('');
@@ -274,7 +276,7 @@ export class TramiteExpedienteDetalleComponent implements OnInit {
   }
 
   verIndice(tipo: 'fisico' | 'electronico') {
-    window.open(this.guia.getIndiceUrl(this.id, tipo), '_blank');
+    this.archivos.abrir(this.guia.getIndiceUrl(this.id, tipo));
   }
 
   abrirDrawerAdd() {

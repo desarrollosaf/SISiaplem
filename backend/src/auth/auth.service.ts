@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectModel } from '@nestjs/sequelize';
 import { Op } from 'sequelize';
@@ -27,6 +27,9 @@ export class AuthService {
   ) {}
 
   async login(rfc: string, password: string) {
+    if (typeof rfc !== 'string' || typeof password !== 'string') {
+      throw new UnauthorizedException('Credenciales incorrectas');
+    }
     const user = await this.userModel.findOne({
       where: { rfc },
       include: [{ model: SUsuario, as: 'datos_user', attributes: ['Nombre'] }],
@@ -37,6 +40,10 @@ export class AuthService {
     if (!valid) throw new UnauthorizedException('Credenciales incorrectas');
 
     const roles = await this.getUserRoles(user.id);
+    // Cualquier empleado tiene cuenta en SAF: sin un rol de este sistema no se entrega token.
+    if (roles.length === 0) {
+      throw new ForbiddenException('Tu usuario no tiene roles asignados. Contacta al administrador.');
+    }
     const permissions = await this.getUserPermissions(user.id);
     const name = user.name || user.datos_user?.Nombre || null;
 

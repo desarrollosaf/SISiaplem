@@ -4,6 +4,7 @@ import { PanelService, Resumen } from '../../services/panel.service';
 import { GuiaService } from '../../services/guia.service';
 import { ConcentracionService } from '../../services/concentracion.service';
 import { AuthService } from '../../services/auth.service';
+import { ArchivosService } from '../../services/archivos.service';
 
 const ESTADOS_TICKET: Record<string, string> = {
   nuevo: 'Nuevas', en_proceso: 'En proceso', asignado: 'Asignadas', programado: 'Programadas',
@@ -19,6 +20,7 @@ interface Descarga { titulo: string; detalle: string; icono: string; url: () => 
   styleUrl: './reportes.css',
 })
 export class ReportesComponent implements OnInit {
+  protected archivos = inject(ArchivosService);
   private panel = inject(PanelService);
   private guia = inject(GuiaService);
   private conc = inject(ConcentracionService);
@@ -34,10 +36,10 @@ export class ReportesComponent implements OnInit {
     if (!e) return [];
     const t = e.total || 1;
     return [
-      { etq: 'En trámite · abiertos', n: e.abiertos, color: '#960048' },
-      { etq: 'En trámite · cerrados', n: e.cerrados, color: '#c2518a' },
-      { etq: 'En transferencia primaria', n: e.enTransferencia, color: '#d99a2b' },
-      { etq: 'En Archivo de Concentración', n: e.enConcentracion, color: '#2f6fd0' },
+      { etq: 'En trámite · abiertos', n: e.abiertos, color: '#96134b' },
+      { etq: 'En trámite · cerrados', n: e.cerrados, color: '#454545' },
+      { etq: 'En transferencia primaria', n: e.enTransferencia, color: '#bb945c' },
+      { etq: 'En Archivo de Concentración', n: e.enConcentracion, color: '#88898c' },
     ].map((x) => ({ ...x, pct: (x.n / t) * 100 }));
   });
 
@@ -77,6 +79,6 @@ export class ReportesComponent implements OnInit {
   }
 
   estadoTicket(e: string) { return ESTADOS_TICKET[e] ?? e.replace(/_/g, ' '); }
-  abrir(d: Descarga) { window.open(d.url(), '_blank'); }
+  abrir(d: Descarga) { this.archivos.abrir(d.url()); }
   imprimir() { window.print(); }
 }

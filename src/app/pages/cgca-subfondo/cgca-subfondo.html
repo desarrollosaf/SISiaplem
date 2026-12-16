@@ -139,10 +139,10 @@
     <div class="content-card">
       <div class="content-card-header">
         <span class="content-card-title">
-          <i class="bi bi-file-earmark-text-fill me-2" style="color:#16a34a"></i>Tipos documentales registrados
+          <i class="bi bi-file-earmark-text-fill me-2" style="color:#7d6035"></i>Tipos documentales registrados
         </span>
         <div class="header-right">
-          <span class="badge-count" style="background:#f0fdf4;color:#16a34a">{{ fichaTotalFiltrados() }} registro(s)</span>
+          <span class="badge-count" style="background:#f7f2eb;color:#7d6035">{{ fichaTotalFiltrados() }} registro(s)</span>
           <div class="search-wrap">
             <i class="bi bi-search search-icon"></i>
             <input type="text" class="search-input" placeholder="Buscar tipo documental…"
@@ -322,15 +322,15 @@
       </div>
       <div class="stats-row mb-4">
         <div class="stat-box">
-          <span class="stat-num" style="color:#7c3aed">{{ subfondoDetalle()!.total_secciones }}</span>
+          <span class="stat-num" style="color:#96134b">{{ subfondoDetalle()!.total_secciones }}</span>
           <span class="stat-lbl">Secciones</span>
         </div>
         <div class="stat-box">
-          <span class="stat-num" style="color:#166534">{{ subfondoDetalle()!.total_series }}</span>
+          <span class="stat-num" style="color:#454545">{{ subfondoDetalle()!.total_series }}</span>
           <span class="stat-lbl">Series</span>
         </div>
         <div class="stat-box">
-          <span class="stat-num" style="color:#854d0e">{{ subfondoDetalle()!.total_subseries }}</span>
+          <span class="stat-num" style="color:#7d6035">{{ subfondoDetalle()!.total_subseries }}</span>
           <span class="stat-lbl">Subseries</span>
         </div>
       </div>
@@ -386,7 +386,7 @@
 <div class="drawer" [class.drawer-open]="fichaDrawerOpen()">
   <div class="drawer-header">
     <div>
-      <h5 class="drawer-title" style="color:#16a34a">
+      <h5 class="drawer-title" style="color:#7d6035">
         <i class="bi" [class.bi-plus-circle-fill]="!fichaModoEdicion()" [class.bi-pencil-fill]="fichaModoEdicion()"></i>
         {{ fichaModoEdicion() ? 'Editar Tipo Documental' : 'Nuevo Tipo Documental' }}
       </h5>

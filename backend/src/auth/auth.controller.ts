@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Query, Request, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
+import { Public } from './public.decorator';
 import { Roles } from './roles.decorator';
 import { RolesGuard } from './roles.guard';
 
@@ -8,9 +9,10 @@ import { RolesGuard } from './roles.guard';
 export class AuthController {
   constructor(private svc: AuthService) {}
 
+  @Public()
   @Post('login')
-  login(@Body() body: { rfc: string; password: string }) {
-    return this.svc.login(body.rfc, body.password);
+  login(@Body() body?: { rfc: string; password: string }) {
+    return this.svc.login(body?.rfc ?? '', body?.password ?? '');
   }
 
   @UseGuards(JwtAuthGuard)

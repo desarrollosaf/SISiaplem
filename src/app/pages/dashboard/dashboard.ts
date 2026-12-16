@@ -6,6 +6,7 @@ import { AuthService } from '../../services/auth.service';
 import { GuiaService, ActividadReciente, ExpedienteListoTransferir } from '../../services/guia.service';
 import { ConsultasService, SolicitudPorVencer } from '../../services/consultas.service';
 import { PanelService, Resumen } from '../../services/panel.service';
+import { ArchivosService } from '../../services/archivos.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -13,6 +14,7 @@ import { PanelService, Resumen } from '../../services/panel.service';
   templateUrl: './dashboard.html'
 })
 export class DashboardComponent implements OnInit, OnDestroy {
+  protected archivos = inject(ArchivosService);
   protected avisosSvc = inject(AvisosService);
   protected auth = inject(AuthService);
   protected guiaSvc = inject(GuiaService);

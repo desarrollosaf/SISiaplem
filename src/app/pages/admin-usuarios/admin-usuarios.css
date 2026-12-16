@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  background: linear-gradient(135deg, var(--primary) 0%, #a8264e 100%);
+  background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
   border-radius: 14px;
   padding: 20px 24px;
 }
@@ -17,9 +17,9 @@
 .archivo-title  { font-size: 1.2rem; font-weight: 800; margin: 0; color: #fff; letter-spacing: -.01em; }
 .archivo-subtitle { font-size: 0.8rem; color: rgba(255,255,255,.8); margin: 3px 0 0; line-height: 1.4; }
 
-.empty-state { text-align: center; padding: 3.5rem 1rem; color: #94a3b8; }
-.empty-state i { font-size: 3rem; display: block; margin-bottom: 12px; color: #cbd5e1; }
-.empty-state p { font-size: .95rem; margin-bottom: 4px; color: #64748b; }
+.empty-state { text-align: center; padding: 3.5rem 1rem; color: #88898c; }
+.empty-state i { font-size: 3rem; display: block; margin-bottom: 12px; color: #d2d2d2; }
+.empty-state p { font-size: .95rem; margin-bottom: 4px; color: #636468; }
 
 .activity-table th { white-space: nowrap; }
 .activity-table .form-check-input { cursor: pointer; }
@@ -33,7 +33,7 @@
   margin: 0 0.25rem 0.25rem 0;
   white-space: nowrap;
 }
-.access-chip-role { background: rgba(123,29,76,0.12); color: var(--primary); }
+.access-chip-role { background: rgba(150,19,75,0.12); color: var(--primary); }
 .access-chip-perm { background: rgba(13,110,253,0.12); color: #0d6efd; }
 
 .btn-editar-acceso {
@@ -42,7 +42,7 @@
   border-radius: 8px; padding: 0.3rem 0.65rem;
   color: var(--text-dark); white-space: nowrap;
 }
-.btn-editar-acceso:hover { background: #f8f5f7; border-color: var(--primary); color: var(--primary); }
+.btn-editar-acceso:hover { background: #fcfcfc; border-color: var(--primary); color: var(--primary); }
 
 /* ── Popover de edición ── */
 .popover-backdrop { position: fixed; inset: 0; z-index: 1060; background: transparent; }

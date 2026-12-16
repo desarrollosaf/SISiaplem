@@ -1,8 +1,9 @@
-import { Component, OnInit, signal, computed } from '@angular/core';
+import { Component, OnInit, signal, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { GuiaService, Serie } from '../../services/guia.service';
 import { AuthService } from '../../services/auth.service';
+import { ArchivosService } from '../../services/archivos.service';
 
 @Component({
   selector: 'app-tramite-inventario',
@@ -11,6 +12,7 @@ import { AuthService } from '../../services/auth.service';
   styleUrl: './tramite-inventario.css',
 })
 export class TramiteInventarioComponent implements OnInit {
+  protected archivos = inject(ArchivosService);
   series = signal<Serie[]>([]);
   cargando = signal(true);
   error = signal('');
@@ -67,15 +69,15 @@ export class TramiteInventarioComponent implements OnInit {
   constructor(private guia: GuiaService, private auth: AuthService) {}
 
   descargarGuiaSimple() {
-    window.open(this.guia.getGuiaSimpleUrl(this.auth.userRfc()), '_blank');
+    this.archivos.abrir(this.guia.getGuiaSimpleUrl(this.auth.userRfc()));
   }
 
   descargarInventarioGeneral() {
-    window.open(this.guia.getInventarioGeneralUrl(this.auth.userRfc()), '_blank');
+    this.archivos.abrir(this.guia.getInventarioGeneralUrl(this.auth.userRfc()));
   }
 
   descargarRelacionBaja() {
-    window.open(this.guia.getRelacionBajaUrl(this.auth.userRfc()), '_blank');
+    this.archivos.abrir(this.guia.getRelacionBajaUrl(this.auth.userRfc()));
   }
 
   ngOnInit() {

@@ -8,6 +8,7 @@ import { PanelService, Historico, ExpedienteHistorico, SerieHistorica, ETAPAS, n
 import { GuiaService } from '../../services/guia.service';
 import { ConcentracionService } from '../../services/concentracion.service';
 import { AuthService } from '../../services/auth.service';
+import { ArchivosService } from '../../services/archivos.service';
 
 type Vista = 'fondos' | 'consulta' | 'digitalizacion' | 'conservacion';
 
@@ -25,6 +26,7 @@ const VISTAS: Record<Vista, { titulo: string; icono: string; sub: string }> = {
   styleUrl: './historico.css',
 })
 export class HistoricoComponent implements OnInit {
+  protected archivos = inject(ArchivosService);
   private panel = inject(PanelService);
   private guia = inject(GuiaService);
   private conc = inject(ConcentracionService);
@@ -100,7 +102,7 @@ export class HistoricoComponent implements OnInit {
     return `${s.anioTramite ?? 0} + ${s.aniosConcentracion ?? 0} años`;
   }
 
-  indice(id: number, tipo: 'fisico' | 'electronico') { window.open(this.guia.getIndiceUrl(id, tipo), '_blank'); }
-  transferenciaSecundaria() { window.open(this.conc.getTransferenciaSecundariaUrl(this.auth.userRfc()), '_blank'); }
-  calendario() { window.open(this.conc.getCalendarioCaducidadesUrl(this.auth.userRfc()), '_blank'); }
+  indice(id: number, tipo: 'fisico' | 'electronico') { this.archivos.abrir(this.guia.getIndiceUrl(id, tipo)); }
+  transferenciaSecundaria() { this.archivos.abrir(this.conc.getTransferenciaSecundariaUrl(this.auth.userRfc())); }
+  calendario() { this.archivos.abrir(this.conc.getCalendarioCaducidadesUrl(this.auth.userRfc())); }
 }

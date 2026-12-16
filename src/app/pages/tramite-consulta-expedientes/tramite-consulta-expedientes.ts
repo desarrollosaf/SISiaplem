@@ -10,6 +10,7 @@ import {
 } from '../../services/consultas.service';
 import { GuiaService, ExpedienteDetalle } from '../../services/guia.service';
 import { AuthService } from '../../services/auth.service';
+import { ArchivosService } from '../../services/archivos.service';
 
 type Tab = 'nueva' | 'mias';
 
@@ -20,6 +21,7 @@ type Tab = 'nueva' | 'mias';
   styleUrl: './tramite-consulta-expedientes.css',
 })
 export class TramiteConsultaExpedientesComponent implements OnInit {
+  protected archivos = inject(ArchivosService);
   private consultasSvc = inject(ConsultasService);
   private guia = inject(GuiaService);
   private auth = inject(AuthService);
@@ -203,6 +205,6 @@ export class TramiteConsultaExpedientesComponent implements OnInit {
   }
 
   verIndice(id: number, tipo: 'fisico' | 'electronico') {
-    window.open(this.guia.getIndiceUrl(id, tipo), '_blank');
+    this.archivos.abrir(this.guia.getIndiceUrl(id, tipo));
   }
 }

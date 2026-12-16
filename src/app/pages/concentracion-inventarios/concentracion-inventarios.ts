@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ConcentracionService } from '../../services/concentracion.service';
 import { AuthService } from '../../services/auth.service';
+import { ArchivosService } from '../../services/archivos.service';
 
 @Component({
   selector: 'app-concentracion-inventarios',
@@ -9,21 +10,22 @@ import { AuthService } from '../../services/auth.service';
   styleUrl: './concentracion-inventarios.css',
 })
 export class ConcentracionInventariosComponent {
+  protected archivos = inject(ArchivosService);
   constructor(private concentracion: ConcentracionService, private auth: AuthService) {}
 
   descargarBajaDocumental() {
-    window.open(this.concentracion.getBajaDocumentalUrl(this.auth.userRfc()), '_blank');
+    this.archivos.abrir(this.concentracion.getBajaDocumentalUrl(this.auth.userRfc()));
   }
 
   descargarInventarioGeneral() {
-    window.open(this.concentracion.getInventarioGeneralUrl(this.auth.userRfc()), '_blank');
+    this.archivos.abrir(this.concentracion.getInventarioGeneralUrl(this.auth.userRfc()));
   }
 
   descargarTransferenciaSecundaria() {
-    window.open(this.concentracion.getTransferenciaSecundariaUrl(this.auth.userRfc()), '_blank');
+    this.archivos.abrir(this.concentracion.getTransferenciaSecundariaUrl(this.auth.userRfc()));
   }
 
   descargarCalendarioCaducidades() {
-    window.open(this.concentracion.getCalendarioCaducidadesUrl(this.auth.userRfc()), '_blank');
+    this.archivos.abrir(this.concentracion.getCalendarioCaducidadesUrl(this.auth.userRfc()));
   }
 }

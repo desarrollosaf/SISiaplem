@@ -8,19 +8,19 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  border: 1.5px solid #e2e8f0;
+  border: 1.5px solid #e1e1e1;
   border-radius: 8px;
   padding: 6px 10px;
-  background: #f8f9fc;
+  background: #f2f4f5;
   cursor: text;
   transition: border-color .15s, background .15s, box-shadow .15s;
   box-sizing: border-box;
 }
-.ms-box:hover { border-color: #cbd5e1; }
+.ms-box:hover { border-color: #d2d2d2; }
 .ms-box.ms-open {
   border-color: var(--primary);
   background: #fff;
-  box-shadow: 0 0 0 3px rgba(130,30,70,.1);
+  box-shadow: 0 0 0 3px rgba(150,19,75,.1);
 }
 
 .ms-chip {
@@ -55,10 +55,10 @@
   outline: none;
   background: transparent;
   font-size: 0.87rem;
-  color: #1e293b;
+  color: #454545;
   padding: 4px 2px;
 }
-.ms-input::placeholder { color: #94a3b8; }
+.ms-input::placeholder { color: #88898c; }
 
 .ms-panel {
   position: absolute;
@@ -66,9 +66,9 @@
   left: 0;
   right: 0;
   background: #fff;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #e1e1e1;
   border-radius: 10px;
-  box-shadow: 0 12px 32px rgba(15,23,42,.14);
+  box-shadow: 0 12px 32px rgba(69,69,69,.14);
   z-index: 1100;
   overflow: hidden;
   animation: msFade .12s ease-out;
@@ -88,18 +88,18 @@
   border-radius: 6px;
   padding: 9px 12px;
   font-size: 0.85rem;
-  color: #1e293b;
+  color: #454545;
   text-align: left;
   cursor: pointer;
   transition: background .1s;
 }
 .ms-option:hover { background: var(--primary-soft); }
 .ms-option:hover .ms-option-label { color: var(--primary); font-weight: 600; }
-.ms-option-sub { font-size: 0.72rem; color: #94a3b8; }
+.ms-option-sub { font-size: 0.72rem; color: #636468; }
 
 .ms-empty {
   padding: 16px;
   text-align: center;
   font-size: 0.82rem;
-  color: #94a3b8;
+  color: #88898c;
 }

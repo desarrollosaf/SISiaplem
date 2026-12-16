@@ -3,7 +3,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  background: linear-gradient(135deg, var(--primary) 0%, #a8264e 100%);
+  background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
   border-radius: 14px;
   padding: 20px 24px;
   color: #fff;
@@ -37,12 +37,12 @@
 .tt-tab-active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
 /* ── Empty state ── */
-.empty-state { text-align: center; padding: 3.5rem 1rem; color: #94a3b8; }
-.empty-state i { font-size: 3rem; display: block; margin-bottom: 12px; color: #cbd5e1; }
-.empty-state p { font-size: 0.95rem; margin-bottom: 4px; color: #64748b; }
+.empty-state { text-align: center; padding: 3.5rem 1rem; color: #88898c; }
+.empty-state i { font-size: 3rem; display: block; margin-bottom: 12px; color: #d2d2d2; }
+.empty-state p { font-size: 0.95rem; margin-bottom: 4px; color: #636468; }
 
 /* ── Modal confirmar ── */
-.modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.45); z-index: 1060; }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(69,69,69,.45); z-index: 1060; }
 .confirm-modal {
   position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
   z-index: 1070; background: #fff; border-radius: 14px;
@@ -54,15 +54,15 @@
   background: #fef3c7; color: #d97706;
   display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
 }
-.confirm-title { font-size: 1rem; font-weight: 700; color: #1e293b; margin-bottom: 8px; }
-.confirm-msg { font-size: 0.84rem; color: #64748b; margin-bottom: 20px; line-height: 1.55; }
+.confirm-title { font-size: 1rem; font-weight: 700; color: #454545; margin-bottom: 8px; }
+.confirm-msg { font-size: 0.84rem; color: #636468; margin-bottom: 20px; line-height: 1.55; }
 .confirm-actions { display: flex; gap: 10px; justify-content: center; }
 
 .btn-cancel {
-  background: #fff; border: 1.5px solid #e2e8f0; border-radius: 8px;
-  padding: 9px 20px; font-size: 0.85rem; font-weight: 600; color: #475569; cursor: pointer;
+  background: #fff; border: 1.5px solid #e1e1e1; border-radius: 8px;
+  padding: 9px 20px; font-size: 0.85rem; font-weight: 600; color: #636468; cursor: pointer;
 }
-.btn-cancel:hover { border-color: #94a3b8; background: #f1f5f9; }
+.btn-cancel:hover { border-color: #88898c; background: #eceef0; }
 
 .btn-confirm {
   background: var(--primary); color: #fff; border: none; border-radius: 8px;

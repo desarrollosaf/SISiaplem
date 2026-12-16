@@ -17,7 +17,7 @@ const POR_PAGINA = 20;
     .se-valor { margin-right: 3px; }
     .se-nombre { min-width: 200px; }
     .se-cod { text-decoration: none; }
-    .se-cod:hover { background: #ecd3df; }
+    .se-cod:hover { background: #f3e3ea; }
     .se-vig { white-space: nowrap; }
     .pg-tabla td, .pg-tabla th { padding-left: 11px; padding-right: 11px; }
     .pg-card-cab h2 { flex: 0 0 auto; }

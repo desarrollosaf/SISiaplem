@@ -74,8 +74,8 @@ import { InstrumentosNavComponent } from '../../components/instrumentos-nav/inst
     .cat-caja { display: grid; grid-template-columns: 270px 1fr; gap: 18px; align-items: start; }
     .cat-nav { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 8px; display: flex; flex-direction: column; gap: 2px; position: sticky; top: 84px; }
     .cat-nav button { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 0; border-radius: 10px; background: transparent; text-align: left; font-size: .86rem; font-weight: 600; color: var(--text-dark); cursor: pointer; }
-    .cat-nav button:hover { background: #f8f1f5; }
-    .cat-nav button.activo { background: #f6e9ef; color: #7a0a3d; }
+    .cat-nav button:hover { background: #f9f1f4; }
+    .cat-nav button.activo { background: #f9f1f4; color: #7b103e; }
     .cat-nav button i { color: var(--primary); }
     .cat-nav button span { flex: 1; }
     .cat-nav em { font-style: normal; font-size: .73rem; color: var(--text-muted); background: var(--surface-2); padding: 1px 8px; border-radius: 999px; }

@@ -2,6 +2,7 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AvisosService, Aviso } from '../../services/avisos.service';
+import { ArchivosService } from '../../services/archivos.service';
 
 @Component({
   selector: 'app-admin-avisos',
@@ -11,6 +12,7 @@ import { AvisosService, Aviso } from '../../services/avisos.service';
   styleUrl: './admin-avisos.css',
 })
 export class AdminAvisosComponent implements OnInit {
+  protected archivos = inject(ArchivosService);
   private svc = inject(AvisosService);
 
   avisos = signal<Aviso[]>([]);
