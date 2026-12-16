@@ -20,7 +20,7 @@ import { SearchableSelectComponent, SearchableOption } from '../../components/se
     </div>
 
     @if (esAdmin) {
-      <div class="pg-card">
+      <div class="pg-card ic-quien-caja">
         <div class="pg-card-cab"><h2><i class="bi bi-person-badge"></i>¿De qué responsable de archivo?</h2></div>
         <div class="pg-card-cuerpo ic-quien">
           <app-searchable-select [options]="opciones()" [value]="rfc()" (valueChange)="elegir($event)"
@@ -60,6 +60,8 @@ import { SearchableSelectComponent, SearchableOption } from '../../components/se
     }
   `,
   styles: `
+    /* La lista del buscador sobresale de la tarjeta: no se recorta y queda por encima de lo demás. */
+    .ic-quien-caja { overflow: visible; position: relative; z-index: 5; }
     .ic-quien { max-width: 560px; }
     .ic-quien small { display: block; margin-top: 8px; color: var(--text-muted); font-size: .78rem; }
     .ic-formatos { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }

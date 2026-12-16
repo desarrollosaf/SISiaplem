@@ -1,79 +1,44 @@
-<!-- ===== ENCABEZADO ARCHIVO DE CONCENTRACIÓN ===== -->
-<div class="archivo-header mb-3">
-  <div class="archivo-header-icon">
-    <i class="bi bi-archive-fill"></i>
+<!-- ===== ENCABEZADO ===== -->
+<div class="pg-cab">
+  <div class="pg-cab-icono"><i class="bi" [class]="tab() === 'fichas' ? 'bi-file-earmark-text' : 'bi-diagram-3'"></i></div>
+  <div class="pg-cab-texto">
+    <div class="pg-cab-miga">Instrumentos de control</div>
+    @if (tab() === 'fichas') {
+      <h1>Fichas técnicas de valoración</h1>
+      <p>Tipos documentales que pueden integrarse a los expedientes de cada serie.</p>
+    } @else {
+      <h1>Cuadro General de Clasificación Archivística</h1>
+      <p>Estructura jerárquica del fondo: subfondos, secciones, series y subseries.</p>
+    }
   </div>
-  <div class="archivo-header-body">
-    <h4 class="archivo-title">Archivo de Concentración</h4>
-    <p class="archivo-subtitle">Cuadro General de Clasificación Archivística y estructura jerárquica documental.</p>
+  <div class="pg-cab-acc">
+    @if (tab() === 'fichas') {
+      <button class="pg-btn-claro" (click)="abrirNuevaFicha()"><i class="bi bi-plus-lg"></i>Agregar tipo documental</button>
+    } @else {
+      <button class="pg-btn-claro" (click)="abrirNuevo()"><i class="bi bi-plus-lg"></i>Agregar subfondo</button>
+      <button class="pg-btn-borde" (click)="verCgcaPdf()"><i class="bi bi-file-earmark-pdf"></i>Ver CGCA en PDF</button>
+    }
   </div>
-  <button class="btn-pdf ms-auto" (click)="verCgcaPdf()" title="Ver CGCA en PDF">
-    <i class="bi bi-file-earmark-pdf-fill me-1"></i>Ver CGCA (PDF)
-  </button>
 </div>
 
-<!-- ===== TABS DE NAVEGACIÓN ===== -->
-<div class="tabs-nav mb-4">
-  <button class="tab-btn" [class.tab-active]="tab() === 'subfondos'" (click)="cambiarTab('subfondos')">
-    <i class="bi bi-building me-1"></i>Subfondos
-  </button>
-  <button class="tab-btn" [class.tab-active]="tab() === 'disposicion'" (click)="cambiarTab('disposicion')">
-    <i class="bi bi-journal-bookmark-fill me-1"></i>Disposición (CADIDO)
-  </button>
-  <button class="tab-btn" [class.tab-active]="tab() === 'fichas'" (click)="cambiarTab('fichas')">
-    <i class="bi bi-file-earmark-text-fill me-1"></i>Tipos Documentales
-  </button>
-</div>
+<app-instrumentos-nav [activo]="tab() === 'fichas' ? 'fichas' : 'cgca'" />
 
 <!-- ================================================================
      TAB: SUBFONDOS
      ================================================================ -->
 @if (tab() === 'subfondos') {
 
-  <!-- Banner registro -->
-  <div class="registro-banner mb-4">
-    <div class="registro-banner-header">
-      <i class="bi bi-bell-fill me-2"></i>
-      <strong>Registro de Subfondo</strong>
-    </div>
-    <div class="registro-banner-body">
-      <p>
-        El CGCA está basado en un sistema de clasificación <strong>"funcional"</strong>, que permite la agrupación de los
-        documentos de archivo bajo conceptos que reflejan las funciones generales y las actividades concretas del Poder
-        Legislativo del Estado de México, dentro de una estructura jerárquica y lógica. Asimismo, la estructura del Cuadro
-        es jerárquica, con categorías y subcategorías a las que corresponde una clave o código de identificación, las
-        cuales están representadas en los niveles de Fondo, Subfondo, Sección, Serie y Subserie, a partir de las que se
-        establece la relación o coordinación entre éstas.
-      </p>
-      <p class="mt-2">
-        En esta sección se podrán registrar la estructura jerárquica documental u organización intelectual representada en el CGCA.
-      </p>
-      <p class="mt-1"><strong>Clasificación:</strong></p>
-      <div class="clasificacion-grid mt-3">
-        <div class="clas-item">
-          <span class="clas-badge clas-fondo">F</span>
-          <div>
-            <strong>Fondo</strong>
-            <span>Conjunto de documentos producidos orgánicamente por un sujeto obligado que se identifica con el nombre de este último.</span>
-          </div>
-        </div>
-        <div class="clas-item">
-          <span class="clas-badge clas-subfondo">SF</span>
-          <div>
-            <strong>Subfondo</strong>
-            <span>Subdivisión del Fondo documental que se corresponde con las subdivisiones administrativas del Poder Legislativo del Estado de México.</span>
-          </div>
-        </div>
+  <details class="pg-ayuda">
+    <summary><i class="bi bi-info-circle"></i>¿Cómo se organiza el CGCA? <small>Fondo › Subfondo › Sección › Serie › Subserie</small></summary>
+    <div class="pg-ayuda-cuerpo">
+      <p>El CGCA usa una clasificación <b>funcional</b>: agrupa los documentos según las funciones y actividades del Poder
+        Legislativo del Estado de México, en niveles jerárquicos identificados por una clave. Aquí se registra esa estructura.</p>
+      <div class="pg-ayuda-def">
+        <div><span class="sig">F</span><span><b>Fondo</b>Conjunto de documentos producidos orgánicamente por un sujeto obligado, que se identifica con su nombre.</span></div>
+        <div><span class="sig">SF</span><span><b>Subfondo</b>Subdivisión del fondo que corresponde a las subdivisiones administrativas del Poder Legislativo.</span></div>
       </div>
     </div>
-  </div>
-
-  <!-- Boton agregar -->
-  <div class="tab-actions mb-3">
-    <button class="btn-nuevo" (click)="abrirNuevo()">
-      <i class="bi bi-plus-lg me-1"></i>Agregar Subfondo
-    </button>
-  </div>
+  </details>
 
   @if (cargando()) {
     <div class="content-card">
@@ -151,44 +116,9 @@
 }
 
 <!-- ================================================================
-     TAB: DISPOSICIÓN (CADIDO)
-     ================================================================ -->
-@if (tab() === 'disposicion') {
-  <div class="coming-soon-card">
-    <div class="cs-icon"><i class="bi bi-journal-bookmark-fill"></i></div>
-    <h5 class="cs-title">Catálogo de Disposición Documental (CADIDO)</h5>
-    <p class="cs-desc">
-      El CADIDO es el registro general, sistemático y normalizado de los valores de disposición de todos los
-      documentos existentes. En esta sección se podrán modificar los valores documentales, destino final,
-      así como sus plazos de conservación y vigencia.
-    </p>
-    <span class="cs-badge"><i class="bi bi-clock-history me-1"></i>Próximamente</span>
-  </div>
-}
-
-<!-- ================================================================
      TAB: FICHAS DE VALORACIÓN
      ================================================================ -->
 @if (tab() === 'fichas') {
-
-  <div class="registro-banner mb-4">
-    <div class="registro-banner-header" style="background:#16a34a">
-      <i class="bi bi-bell-fill me-2"></i>
-      <strong>Fichas de Valoración Documental</strong>
-    </div>
-    <div class="registro-banner-body">
-      <p>
-        Catálogo de tipos documentales registrados en el sistema. Cada tipo documental puede activarse o
-        desactivarse según su vigencia en los procesos archivísticos de la institución.
-      </p>
-    </div>
-  </div>
-
-  <div class="tab-actions mb-3">
-    <button class="btn-nuevo btn-nuevo-green" (click)="abrirNuevaFicha()">
-      <i class="bi bi-plus-lg me-1"></i>Agregar Tipo Documental
-    </button>
-  </div>
 
   @if (fichaCargando()) {
     <div class="content-card">

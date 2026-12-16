@@ -63,7 +63,12 @@ export class SeccionDetalleComponent implements OnInit {
   cargandoAreasSub = signal(false);
   idDireccionSubserie = signal<number | null>(null);
 
-  series = computed(() => this.seccion()?.series ?? []);
+  // Orden natural por código: 5S.2 va antes que 5S.13.
+  series = computed(() =>
+    [...(this.seccion()?.series ?? [])].sort((a, b) =>
+      String(a.codigo ?? '').localeCompare(String(b.codigo ?? ''), 'es', { numeric: true }),
+    ),
+  );
   expandedSerieId = signal<number | null>(null);
 
   drawerOpen = signal(false);

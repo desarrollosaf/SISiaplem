@@ -1,12 +1,42 @@
-<div class="archivo-header mb-3">
-  <div class="archivo-header-icon">
-    <i class="bi bi-folder2-open "></i>
-  </div>
-  <div class="archivo-header-body">
-    <h4 class="archivo-title">Catálogo de Disposición Documental (CADIDO).</h4>
-    <p class="archivo-subtitle">Consulta y actualiza los valores documentales, la técnica de selección, el destino final y los plazos de conservación de cada serie y subserie de este subfondo.</p>
-    </div>
+<div class="pg-volver">
+  <a routerLink="/control/cadido"><i class="bi bi-arrow-left"></i>Subfondos</a>
+  <span class="sep">/</span><span>{{ subfondo()?.codigo ?? 'CADIDO' }}</span>
 </div>
+
+<div class="pg-cab">
+  <div class="pg-cab-icono"><i class="bi bi-journal-bookmark"></i></div>
+  <div class="pg-cab-texto">
+    <div class="pg-cab-miga">Catálogo de Disposición Documental</div>
+    <h1>{{ subfondo()?.subfondo ?? 'CADIDO' }}</h1>
+    <p>{{ subfondo()?.nombre_completo ?? 'Valores, plazos y destino final de cada serie y subserie.' }}</p>
+  </div>
+</div>
+
+<app-instrumentos-nav activo="cadido" />
+
+@if (!cargando() && !error()) {
+  <div class="pg-tiles">
+    <div class="pg-tile"><div class="pg-tile-icono"><i class="bi bi-layers"></i></div>
+      <div><div class="pg-tile-valor">{{ totales().secciones }}</div><div class="pg-tile-etq">Secciones</div></div></div>
+    <div class="pg-tile"><div class="pg-tile-icono azul"><i class="bi bi-journals"></i></div>
+      <div><div class="pg-tile-valor">{{ totales().series }}</div><div class="pg-tile-etq">Series</div></div></div>
+    <div class="pg-tile"><div class="pg-tile-icono gris"><i class="bi bi-journal-text"></i></div>
+      <div><div class="pg-tile-valor">{{ totales().subseries }}</div><div class="pg-tile-etq">Subseries</div></div></div>
+    <div class="pg-tile"><div class="pg-tile-icono ambar"><i class="bi bi-shield-check"></i></div>
+      <div><div class="pg-tile-valor">{{ totales().conservacion }}</div><div class="pg-tile-etq">De conservación permanente</div></div></div>
+  </div>
+
+  <div class="cad-leyenda">
+    <span><b>Valores:</b></span>
+    <span><i class="valor-chip">A</i>Administrativo</span>
+    <span><i class="valor-chip">L</i>Legal</span>
+    <span><i class="valor-chip">F</i>Fiscal</span>
+    <span><i class="valor-chip">C</i>Contable</span>
+    <span class="cad-leyenda-sep"></span>
+    <span><b>AT</b> años en Archivo de Trámite</span>
+    <span><b>AC</b> años en Archivo de Concentración</span>
+  </div>
+}
 
 <!-- ===== ESTADO: CARGANDO ===== -->
 @if (cargando()) {

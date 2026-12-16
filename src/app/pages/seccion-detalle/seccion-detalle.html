@@ -1,10 +1,6 @@
-<!-- ===== BACK BAR ===== -->
-<div class="back-bar mb-3">
-  <button class="btn-back" (click)="volver()">
-    <i class="bi bi-arrow-left me-1"></i>Volver a Secciones
-  </button>
-  <span class="back-sep">/</span>
-  <span class="back-current">{{ seccion()?.codigo ?? 'Detalle de Sección' }}</span>
+<div class="pg-volver">
+  <button type="button" (click)="volver()"><i class="bi bi-arrow-left"></i>Secciones</button>
+  <span class="sep">/</span><span>{{ seccion()?.codigo ?? 'Detalle de sección' }}</span>
 </div>
 
 @if (cargando()) {

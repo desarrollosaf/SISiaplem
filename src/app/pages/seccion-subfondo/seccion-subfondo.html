@@ -1,44 +1,32 @@
-<!-- ===== BREADCRUMB / VOLVER ===== -->
-<div class="back-bar mb-3">
-  <button class="btn-back" (click)="volver()">
-    <i class="bi bi-arrow-left me-1"></i>Volver al CGCA
-  </button>
-  <span class="back-sep">/</span>
-  <span class="back-current">Secciones del Subfondo</span>
+<div class="pg-volver">
+  <button type="button" (click)="volver()"><i class="bi bi-arrow-left"></i>CGCA</button>
+  <span class="sep">/</span><span>Secciones del subfondo</span>
 </div>
 
-<!-- ===== ENCABEZADO ===== -->
-<div class="sec-header mb-4">
-  <div class="sec-header-icon">
-    <i class="bi bi-diagram-3-fill"></i>
-  </div>
-  <div class="sec-header-body">
+<div class="pg-cab">
+  <div class="pg-cab-icono"><i class="bi bi-bank"></i></div>
+  <div class="pg-cab-texto">
+    <div class="pg-cab-miga">Subfondo · Fondo: Poder Legislativo del Estado de México</div>
     @if (subfondo()) {
-      <div class="sec-fondo-chip"><i class="bi bi-building-fill me-1"></i>Fondo: Poder Legislativo del Estado de México</div>
-      <h4 class="sec-title">{{ subfondo()!.subfondo }}</h4>
-      <span class="sec-codigo-badge">{{ subfondo()!.codigo }}</span>
+      <h1>{{ subfondo()!.subfondo }}</h1>
+      <p><span class="cab-cod">{{ subfondo()!.codigo }}</span></p>
     } @else {
-      <div class="skeleton-line" style="width:220px; height:14px; margin-bottom:8px"></div>
-      <div class="skeleton-line" style="width:340px; height:22px"></div>
+      <h1>Cargando…</h1>
     }
   </div>
-  <button class="btn-nuevo ms-auto" (click)="abrirNuevo()">
-    <i class="bi bi-plus-lg me-1"></i>Agregar Sección
-  </button>
-</div>
-
-<!-- ===== BANNER INFORMATIVO ===== -->
-<div class="info-sec-banner mb-4">
-  <i class="bi bi-bell-fill me-2"></i>
-  <div>
-    <strong>Registro de Secciones</strong>
-    <p>
-      En esta sección se podrán registrar secciones documentales del CGCA.<br>
-      <strong>Sección:</strong> A cada una de las divisiones del fondo documental basada en las atribuciones
-      de cada sujeto obligado de conformidad con las disposiciones legales aplicables.
-    </p>
+  <div class="pg-cab-acc">
+    <button class="pg-btn-claro" (click)="abrirNuevo()"><i class="bi bi-plus-lg"></i>Agregar sección</button>
   </div>
 </div>
+
+<details class="pg-ayuda">
+  <summary><i class="bi bi-info-circle"></i>¿Qué es una sección?</summary>
+  <div class="pg-ayuda-cuerpo">
+    <p>Cada una de las divisiones del fondo documental, basada en las atribuciones del sujeto obligado conforme a las
+      disposiciones legales aplicables. Las <b>sustantivas</b> reflejan funciones propias de la unidad; las <b>comunes</b>,
+      funciones de apoyo compartidas.</p>
+  </div>
+</details>
 
 <!-- ===== ESTADO: CARGANDO ===== -->
 @if (cargando()) {

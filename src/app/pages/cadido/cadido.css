@@ -836,3 +836,16 @@
   animation: shimmer 1.4s infinite;
   border-radius: 6px;
 }
+
+/* Lista de subfondos */
+.cd-lista { padding: 6px 8px 8px; }
+.cd-item { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px; border: 0; border-radius: 11px; background: transparent; text-align: left; cursor: pointer; color: var(--text-dark); }
+.cd-item:hover, .cd-item:focus-visible { background: #f8f1f5; outline: none; }
+.cd-item .pg-cod { min-width: 104px; text-align: center; font-size: .8rem; padding: 4px 8px; }
+.cd-nombre { flex: 1; min-width: 0; }
+.cd-nombre b { display: block; font-size: .92rem; }
+.cd-nombre small { color: var(--text-muted); font-size: .78rem; }
+.cd-nombre small i { margin-right: 5px; }
+.cd-abrir { font-size: .8rem; font-weight: 600; color: var(--primary); display: inline-flex; align-items: center; gap: 4px; opacity: .75; }
+.cd-item:hover .cd-abrir { opacity: 1; }
+@media (max-width: 640px) { .cd-abrir { display: none; } }

@@ -1,7 +1,7 @@
 <div class="pg-cab">
   <div class="pg-cab-icono"><i class="bi bi-journals"></i></div>
   <div class="pg-cab-texto">
-    <div class="pg-cab-miga">Administración</div>
+    <div class="pg-cab-miga">Instrumentos de control</div>
     <h1>Series documentales</h1>
     <p>Todas las series y subseries del cuadro de clasificación, con su valoración, vigencias y destino final.</p>
   </div>
@@ -10,6 +10,8 @@
     <a class="pg-btn-borde" routerLink="/admin/instrumentos/cgca"><i class="bi bi-pencil-square"></i>Editar en el CGCA</a>
   </div>
 </div>
+
+<app-instrumentos-nav activo="series" />
 
 @if (error()) { <div class="pg-nota pg-error"><i class="bi bi-exclamation-triangle-fill"></i><span>{{ error() }}</span></div> }
 

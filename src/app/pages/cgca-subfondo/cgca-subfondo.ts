@@ -1,6 +1,7 @@
 import { Component, OnInit, signal, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { InstrumentosNavComponent } from '../../components/instrumentos-nav/instrumentos-nav';
 import {
   SubfondoService,
   SubfondoItem,
@@ -16,7 +17,7 @@ type FichaSortCol = 'tipo_doc' | 'status';
 
 @Component({
   selector: 'app-cgca-subfondo',
-  imports: [FormsModule],
+  imports: [FormsModule, InstrumentosNavComponent],
   templateUrl: './cgca-subfondo.html',
   styleUrl: './cgca-subfondo.css',
 })

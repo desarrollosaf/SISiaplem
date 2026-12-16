@@ -330,3 +330,5 @@
 .dir-item-selected { background: var(--primary-soft) !important; border-color: var(--primary) !important; }
 .dir-checkbox { width: 16px; height: 16px; accent-color: var(--primary); flex-shrink: 0; cursor: pointer; }
 .dir-label { font-size: 0.83rem; color: #334155; font-weight: 500; line-height: 1.3; }
+
+.cab-cod { font-family: ui-monospace, Menlo, monospace; font-size: .78rem; background: rgba(255,255,255,.18); padding: 2px 9px; border-radius: 7px; }

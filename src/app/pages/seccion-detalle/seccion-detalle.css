@@ -9,7 +9,7 @@
 .back-current { color: #64748b; font-weight: 600; }
 
 /* ── Sección info card ── */
-.seccion-info-card { background: linear-gradient(135deg, #1e293b 0%, #334155 100%); border-radius: 14px; padding: 20px 24px; }
+.seccion-info-card { background: linear-gradient(120deg, #6d0836 0%, #960048 55%, #b4266a 100%); border-radius: 18px; box-shadow: 0 10px 26px rgba(109, 8, 54, .18); padding: 20px 24px; }
 .sic-header { display: flex; align-items: flex-start; gap: 16px; }
 .sic-icon { width: 52px; height: 52px; background: rgba(255,255,255,.12); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #fff; flex-shrink: 0; }
 .sic-body { flex: 1; min-width: 0; }

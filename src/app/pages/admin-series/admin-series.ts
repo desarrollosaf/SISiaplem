@@ -2,12 +2,13 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { PanelService, SerieGlobal, normaliza } from '../../services/panel.service';
+import { InstrumentosNavComponent } from '../../components/instrumentos-nav/instrumentos-nav';
 
 const POR_PAGINA = 20;
 
 @Component({
   selector: 'app-admin-series',
-  imports: [RouterLink, FormsModule],
+  imports: [RouterLink, FormsModule, InstrumentosNavComponent],
   templateUrl: './admin-series.html',
   styles: `
     .se-filtros { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }

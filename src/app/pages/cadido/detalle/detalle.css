@@ -1085,3 +1085,9 @@
   background-color: #CFAFAB;
   opacity: 70%;
 }
+/* Leyenda de claves */
+.cad-leyenda { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 10px 16px; margin-bottom: 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); font-size: .8rem; color: var(--text-muted); }
+.cad-leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.cad-leyenda b { color: var(--text-dark); }
+.cad-leyenda i { font-style: normal; }
+.cad-leyenda-sep { width: 1px; height: 18px; background: var(--border); }

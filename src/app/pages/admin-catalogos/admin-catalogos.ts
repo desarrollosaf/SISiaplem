@@ -2,19 +2,22 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { PanelService, Catalogo, normaliza } from '../../services/panel.service';
+import { InstrumentosNavComponent } from '../../components/instrumentos-nav/instrumentos-nav';
 
 @Component({
   selector: 'app-admin-catalogos',
-  imports: [RouterLink, FormsModule],
+  imports: [RouterLink, FormsModule, InstrumentosNavComponent],
   template: `
     <div class="pg-cab">
       <div class="pg-cab-icono"><i class="bi bi-list-ul"></i></div>
       <div class="pg-cab-texto">
-        <div class="pg-cab-miga">Administración</div>
+        <div class="pg-cab-miga">Instrumentos de control</div>
         <h1>Catálogos</h1>
         <p>Valores de referencia que usa el sistema para clasificar y valorar la documentación.</p>
       </div>
     </div>
+
+    <app-instrumentos-nav activo="catalogos" />
 
     @if (error()) { <div class="pg-nota pg-error"><i class="bi bi-exclamation-triangle-fill"></i><span>{{ error() }}</span></div> }
 
